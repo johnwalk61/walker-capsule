@@ -95,6 +95,7 @@ import com.walker.walkercapsule.plugins.brief.BriefPlugin
 import com.walker.walkercapsule.plugins.media.MediaPlugin
 import com.walker.walkercapsule.ui.components.LocalIslandIconColor
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -202,6 +203,16 @@ private fun readableOnDark(color: Color): Color {
 
 
 private const val SURFACE_PULSE_DURATION_MS = 1450
+
+// Lets expanded content that owns a scrollable region (e.g. a long
+// notification body) register its ScrollState so the surface drag
+// gestures can route vertical drags to it instead of collapsing.
+class ExpandedScrollRelay {
+    var state: ScrollState? = null
+}
+
+val LocalExpandedScrollRelay = compositionLocalOf<ExpandedScrollRelay?> { null }
+
 @Composable
 fun IslandRoot(
     state: IslandUiState,
@@ -244,6 +255,7 @@ private fun IslandRootContent(
     val view = LocalView.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
+    val expandedScrollRelay = remember { ExpandedScrollRelay() }
     val stage = state.stage
     val key = ContentKey(stage, state.focusedKey)
     val currentState by rememberUpdatedState(state)
@@ -2123,6 +2135,9 @@ private fun IslandRootContent(
                             sliding = false
                         },
                         onDrag = { change, amount ->
+                            // A scrollable descendant already handled this drag
+                            // (e.g. a long notification body); don't collapse over it.
+                            if (change.isConsumed) return@detectDragGestures
                             change.consume()
                             tracker.addPosition(change.uptimeMillis, change.position)
                             dx += amount.x
@@ -2133,6 +2148,18 @@ private fun IslandRootContent(
                                 lockedHorizontal = abs(dx) >= abs(dy)
                             }
                             val horizontal = lockedHorizontal
+                            // Route vertical drags to a scrollable expanded body
+                            // (e.g. long notification text) until it hits its edge;
+                            // only then fall through to collapse/dismiss handling.
+                            val bodyScroll = expandedScrollRelay.state
+                            if (!horizontal && bodyScroll != null &&
+                                ((amount.y < 0f && bodyScroll.canScrollForward) || (amount.y > 0f && bodyScroll.canScrollBackward))
+                            ) {
+                                bodyScroll.dispatchRawDelta(-amount.y)
+                                dx -= amount.x
+                                dy -= amount.y
+                                return@detectDragGestures
+                            }
                             val dismissible = currentState.focused?.dismissible == true
                             val canSwitch = dx != 0f && switchTarget(dx) != null
                             sliding = if (peek) horizontal && inward <= 0f else horizontal
@@ -2460,6 +2487,7 @@ private fun IslandRootContent(
                 Box(layerModifier) {
                     CompositionLocalProvider(
                         LocalIslandBackdropSlot provides if (layerLayered) backdropSink else backdropSlot.takeIf { current },
+                        LocalExpandedScrollRelay provides expandedScrollRelay,
                         LocalIslandCollapse provides { if (current) collapse.value else 0f },
                         LocalIslandSurfaceAccent provides remember(layerKey, current) { { color: Color -> if (current) layerKey.itemKey?.let { reportedAccents[it] = color } } },
                         LocalLineInset provides if (current) lineInsets else (0.dp to 0.dp),

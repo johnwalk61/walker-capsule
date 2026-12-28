@@ -1066,7 +1066,7 @@ class IslandCoordinator(
             transparencyIntensity = settings.getIslandTransparencyIntensity().coerceIn(0.25f, 5f),
             motionBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !powerSaving && settings.isIslandMotionBlurEnabled(),
             progressiveBlur = transparent && !powerSaving && settings.isIslandProgressiveBlurEnabled(),
-            maxExpandedHeight = if (isLandscape) ((geo.screenHeight - geo.surfaceTop) / density - 12f).dp else Dp.Unspecified,
+            maxExpandedHeight = ((geo.screenHeight - geo.surfaceTop) / density - 12f).dp,
             outlineColor = if (settings.isIslandBorderOutlineEnabled()) {
                 runCatching { Color(AndroidColor.parseColor(settings.getIslandBorderOutlineColor())) }
                     .getOrElse { Color(AndroidColor.parseColor(IslandSettings.ISLAND_BORDER_OUTLINE_DEFAULT_COLOR)) }

@@ -118,7 +118,7 @@ fun IslandExpandedScope.CameraRow(
                 Modifier.fillMaxWidth().height(44.dp).padding(horizontal = horizontalPadding),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                Text(
+                MarqueeText(
                     text = title,
                     style = IslandTextStyles.title.copy(
                         fontSize = 17.sp,
@@ -128,8 +128,7 @@ fun IslandExpandedScope.CameraRow(
                             trim = LineHeightStyle.Trim.None,
                         ),
                     ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

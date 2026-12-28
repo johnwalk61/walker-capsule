@@ -10,6 +10,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.positionChange
+import kotlin.math.abs
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.layout.width
@@ -84,6 +90,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.lerp
 import com.walker.walkercapsule.ui.IslandMotion
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -107,6 +115,7 @@ import com.walker.walkercapsule.ui.islandTextColor
 import com.walker.walkercapsule.ui.components.CameraRow
 import com.walker.walkercapsule.ui.components.ConnectedTextLabel
 import com.walker.walkercapsule.ui.components.IslandBitmap
+import com.walker.walkercapsule.ui.LocalExpandedScrollRelay
 import com.walker.walkercapsule.ui.components.forContent
 
 @Composable
@@ -169,13 +178,19 @@ fun NotificationExpanded(
                         }
                     },
                 )
-                Column {
+                val bodyScroll = remember(alert.key) { ScrollState(0) }
+                val scrollRelay = LocalExpandedScrollRelay.current
+                DisposableEffect(bodyScroll, scrollRelay, scope.current) {
+                    if (scope.current) scrollRelay?.state = bodyScroll
+                    onDispose { if (scrollRelay?.state === bodyScroll) scrollRelay.state = null }
+                }
+                Column(Modifier.weight(1f, fill = false).verticalScroll(bodyScroll, enabled = false)) {
                 if (message.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = message,
                         style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 15.sp, lineHeight = 20.sp, lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Proportional, trim = LineHeightStyle.Trim.None)).forContent(message),
-                        maxLines = 20,
+                        maxLines = Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = sidePadding),
                     )
