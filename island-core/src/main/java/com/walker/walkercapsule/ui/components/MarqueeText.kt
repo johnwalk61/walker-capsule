@@ -74,9 +74,9 @@ fun MarqueeText(
         val textWidth = remember(text, resolved) { measurer.measure(text, resolved, maxLines = 1, softWrap = false).size.width }
         val overflows = constraints.hasBoundedWidth && textWidth > constraints.maxWidth
         if (!overflows) {
-            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
+            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
         } else if (islandStill()) {
-            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
+            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         } else {
             val velocity = MARQUEE_VELOCITY_DP_PER_S * MarqueeSpeed.multiplier
             if (reportProgress) {
@@ -95,21 +95,6 @@ fun MarqueeText(
                 softWrap = false,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 6.dp)
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        val f = (fadeWidth.toPx() / size.width).coerceIn(0f, 0.4f)
-                        drawRect(
-                            brush = Brush.horizontalGradient(
-                                0f to if (fadeStart) Color.Transparent else Color.Black,
-                                f to Color.Black,
-                                1f - f to Color.Black,
-                                1f to if (fadeEnd) Color.Transparent else Color.Black,
-                            ),
-                            blendMode = BlendMode.DstIn,
-                        )
-                    }
                     .basicMarquee(
                         iterations = Int.MAX_VALUE,
                         initialDelayMillis = MARQUEE_INITIAL_DELAY_MS.toInt(),

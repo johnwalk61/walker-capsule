@@ -113,9 +113,11 @@ fun IslandExpandedScope.CameraRow(
         }
         if (!title.isNullOrBlank()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
-                MarqueeText(
+                Text(
                     text = title,
-                    style = IslandTextStyles.title.copy(fontSize = 17.sp),
+                    style = IslandTextStyles.title.copy(fontSize = 17.sp, lineHeight = 23.8.sp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
