@@ -1,0 +1,233 @@
+package com.walker.walkercapsule.service
+
+import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.graphics.Rect
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
+import com.walker.walkercapsule.data.IslandSettings
+import com.walker.walkercapsule.duo.DuoController
+import com.walker.walkercapsule.utils.BubbleWindowDetector
+import com.walker.walkercapsule.utils.VolumePanelDetector
+import java.util.concurrent.atomic.AtomicBoolean
+
+class IslandAccessibilityService : AccessibilityService() {
+    private var coordinator: IslandCoordinator? = null
+    private var duo: DuoController? = null
+
+    private val keyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
+    private val powerManager by lazy { getSystemService(PowerManager::class.java) }
+
+    private val windowThread = HandlerThread("island-windows").apply { start() }
+    private val windowHandler = Handler(windowThread.looper)
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val scanQueued = AtomicBoolean(false)
+    private val resolvingPackage = AtomicBoolean(false)
+    private val recheckShade = Runnable { requestWindowScan() }
+
+    @Volatile
+    private var lastUnlockAt = 0L
+
+    private val settings by lazy { IslandSettings(this) }
+    private var dismissed = false
+    private var settingsRegistered = false
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == IslandSettings.KEY_ISLAND_ENABLED || key == IslandSettings.KEY_ISLAND_DISMISSIBLE) reportState()
+    }
+
+    private var receiverRegistered = false
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> duo?.setScreenOff(false)
+                Intent.ACTION_SCREEN_OFF -> {
+                    setShadeExpanded(false)
+                    duo?.setScreenOff(true)
+                }
+                Intent.ACTION_USER_PRESENT -> {
+                    lastUnlockAt = SystemClock.elapsedRealtime()
+                    duo?.onUserPresent()
+                    windowHandler.removeCallbacks(recheckShade)
+                    windowHandler.postDelayed(recheckShade, UNLOCK_SHADE_GRACE_MS + 100)
+                }
+            }
+        }
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+        SharedOverlayWindow.revalidate()
+        coordinator?.restart() ?: run {
+            coordinator = IslandCoordinator(this).apply {
+                onVisibilityChanged = LiveUpdateSnoozer::onIslandVisibility
+                onDismissedChanged = {
+                    dismissed = it
+                    duo?.setIslandDismissed(it)
+                    reportState()
+                }
+                onCameraOccupiedChanged = { duo?.setIslandVisible(it) }
+                onExpandedChanged = { duo?.setIslandExpanded(it) }
+                onLauncherChanged = { duo?.setOnLauncher(it) }
+            }
+        }
+        duo?.restart() ?: run {
+            duo = DuoController(this, openBrief = ::openBrief, showIsland = ::showDismissed)
+        }
+        if (!settingsRegistered) {
+            settings.registerOnSharedPreferenceChangeListener(settingsListener)
+            settingsRegistered = true
+        }
+        reportState()
+        if (!receiverRegistered) {
+            registerReceiver(
+                screenReceiver,
+                IntentFilter().apply {
+                    addAction(Intent.ACTION_SCREEN_ON)
+                    addAction(Intent.ACTION_SCREEN_OFF)
+                    addAction(Intent.ACTION_USER_PRESENT)
+                },
+            )
+            receiverRegistered = true
+        }
+        requestWindowScan()
+        resolveActivePackage()
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        event ?: return
+        val packageName = event.packageName
+            ?.toString()
+            ?.takeIf { event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED && it != "android" }
+        if (packageName != null) coordinator?.onForegroundPackage(packageName) else resolveActivePackage()
+        requestWindowScan()
+        windowHandler.removeCallbacks(recheckShade)
+        windowHandler.postDelayed(recheckShade, SHADE_RECHECK_MS)
+    }
+
+    override fun onInterrupt() = Unit
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        coordinator?.onConfigurationChanged()
+        duo?.onConfigurationChanged()
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        if (receiverRegistered) unregisterReceiver(screenReceiver)
+        settings.unregisterOnSharedPreferenceChangeListener(settingsListener)
+        windowHandler.removeCallbacksAndMessages(null)
+        windowThread.quitSafely()
+        uiHandler.removeCallbacksAndMessages(null)
+        coordinator?.onDestroy()
+        duo?.destroy()
+        duo = null
+        LiveUpdateSnoozer.release()
+        coordinator = null
+        super.onDestroy()
+    }
+
+    fun openBrief() {
+        coordinator?.openBriefIfEnabled()
+    }
+
+    fun openHub() {
+        coordinator?.openHub()
+    }
+
+    fun showDismissed() {
+        coordinator?.showDismissed()
+    }
+
+    fun onBridgeChanged() {
+        coordinator?.onBridgeChanged()
+        duo?.onBridgeChanged()
+    }
+
+    // No Essentials bridge in Walker Capsule: nothing to report to.
+    private fun reportState() = Unit
+
+    private fun resolveActivePackage() {
+        if (!resolvingPackage.compareAndSet(false, true)) return
+        windowHandler.post {
+            val packageName = runCatching {
+                windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }?.root?.packageName
+                    ?: rootInActiveWindow?.packageName
+                    ?: windows.firstOrNull { it.isFocused }?.root?.packageName
+            }.getOrNull()?.toString()
+            resolvingPackage.set(false)
+            if (packageName != null) uiHandler.post { coordinator?.onForegroundPackage(packageName) }
+        }
+    }
+
+    private fun requestWindowScan() {
+        if (scanQueued.compareAndSet(false, true)) windowHandler.post(scanWindows)
+    }
+
+    private val scanWindows = Runnable {
+        scanQueued.set(false)
+        val snapshot = runCatching { windows }.getOrNull().orEmpty()
+        val fullscreen = runCatching { isFullscreen(snapshot) }.getOrNull()
+        val shadeExpanded = runCatching {
+            powerManager.isInteractive && !keyguardManager.isKeyguardLocked &&
+                SystemClock.elapsedRealtime() - lastUnlockAt > UNLOCK_SHADE_GRACE_MS &&
+                isShadeVisible(snapshot)
+        }.getOrDefault(false)
+        uiHandler.post {
+            fullscreen?.let {
+                coordinator?.setFullscreen(it)
+                duo?.setFullscreen(it)
+            }
+            setShadeExpanded(shadeExpanded)
+        }
+    }
+
+    private fun setShadeExpanded(expanded: Boolean) {
+        coordinator?.setShadeExpanded(expanded)
+        duo?.setShadeExpanded(expanded)
+    }
+
+    private fun isShadeVisible(windows: List<AccessibilityWindowInfo>): Boolean {
+        val screenHeight = resources.displayMetrics.heightPixels
+        val bounds = Rect()
+        return windows.any { window ->
+            if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM || VolumePanelDetector.isVolumePanel(window)) return@any false
+            val title = window.title?.toString().orEmpty()
+            val titled = SHADE_WINDOW_TITLES.any { title.contains(it, ignoreCase = true) }
+            window.getBoundsInScreen(bounds)
+            bounds.height() >= screenHeight * (if (titled) 0.2f else 0.4f) &&
+                (titled || !BubbleWindowDetector.isBubbleWindow(window))
+        }
+    }
+
+    private fun isFullscreen(windows: List<AccessibilityWindowInfo>): Boolean? {
+        val apps = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val app = apps.firstOrNull { it.isFocused } ?: apps.firstOrNull() ?: return null
+        val bounds = Rect().also(app::getBoundsInScreen)
+        val metrics = resources.displayMetrics
+        return bounds.width() >= metrics.widthPixels && bounds.height() >= metrics.heightPixels &&
+            windows.none { it.type == AccessibilityWindowInfo.TYPE_SYSTEM }
+    }
+
+    companion object {
+        private val SHADE_WINDOW_TITLES = listOf("NotificationShade", "Notification shade", "Quick settings", "QuickSettings")
+        private const val UNLOCK_SHADE_GRACE_MS = 1500L
+        private const val SHADE_RECHECK_MS = 300L
+
+        @Volatile
+        var instance: IslandAccessibilityService? = null
+            private set
+    }
+}

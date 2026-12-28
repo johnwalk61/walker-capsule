@@ -1,0 +1,106 @@
+package com.walker.walkercapsule.utils
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.graphics.Rect
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+
+object StatusBarLayoutUtil {
+    private const val SYSTEMUI = "com.android.systemui"
+
+    private val START_IDS = listOf("clock", "ongoing_activity_chip", "ongoing_call_chip")
+    private val START_ICON_CONTAINERS = listOf("notificationIcons", "notification_icon_area_inner")
+    private val END_IDS = listOf("battery")
+    private val END_ICON_CONTAINERS = listOf("statusIcons")
+    private val START_FALLBACKS = listOf("status_bar_start_side_except_heads_up", "status_bar_start_side_content", "status_bar_left_side")
+    private val END_FALLBACKS = listOf("system_icons", "status_bar_end_side_content")
+
+    data class Edges(val startContentEnd: Int?, val endContentStart: Int?)
+
+    fun ensureFlags(service: AccessibilityService) {
+        val info = service.serviceInfo ?: return
+        val wanted = AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS or
+            AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
+            AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        if (info.flags and wanted == wanted) return
+        info.flags = info.flags or wanted
+        service.serviceInfo = info
+    }
+
+    fun statusBarRoot(service: AccessibilityService): AccessibilityNodeInfo? {
+        val windows = runCatching { service.windows }.getOrNull() ?: return null
+        for (window in windows) {
+            if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM) continue
+            val wb = Rect().also { window.getBoundsInScreen(it) }
+            if (wb.top != 0 || wb.height() > wb.width() / 4) continue
+            val root = window.root ?: continue
+            if (root.packageName?.toString() == SYSTEMUI) return root
+        }
+        return null
+    }
+
+    fun edges(service: AccessibilityService, ignoreNotifications: Boolean = false): Edges? {
+        val root = statusBarRoot(service) ?: return null
+        val rootBounds = Rect().also { root.getBoundsInScreen(it) }
+        val maxContainer = rootBounds.width() / 2
+        val start = startBounds(root, ignoreNotifications, maxContainer)
+        var end = END_IDS.flatMap { visibleBounds(root, it) } +
+            END_ICON_CONTAINERS.flatMap { childBounds(root, it) }
+        if (end.isEmpty()) end = END_FALLBACKS.flatMap { visibleBounds(root, it) }.filter { it.width() < maxContainer }
+        return Edges(start.maxOfOrNull { it.right }, end.minOfOrNull { it.left })
+    }
+
+    private val NOTIFICATION_KEY = Regex("""^-?\d+\|.+\|.*""")
+    private val TIME_TEXT = Regex("""^\d{1,2}[:.]\d{2}.*""")
+
+    private fun startBounds(root: AccessibilityNodeInfo, ignoreNotifications: Boolean, maxContainer: Int): List<Rect> {
+        val clocks = visibleBounds(root, "clock")
+        val container = START_FALLBACKS.firstNotNullOfOrNull { id -> nodes(root, id).firstOrNull { it.isVisibleToUser } }
+        val clockText = mutableListOf<Rect>()
+        val others = mutableListOf<Rect>()
+        if (container != null) collectStart(container, clockText, others, ignoreNotifications)
+        if (ignoreNotifications) return clocks + clockText
+        val legacy = START_IDS.flatMap { visibleBounds(root, it) } + START_ICON_CONTAINERS.flatMap { childBounds(root, it) }
+        val found = clocks + clockText + others + legacy
+        if (found.isNotEmpty()) return found
+        return START_FALLBACKS.flatMap { visibleBounds(root, it) }.filter { it.width() < maxContainer }
+    }
+
+    private fun collectStart(node: AccessibilityNodeInfo, clock: MutableList<Rect>, others: MutableList<Rect>, ignoreNotifications: Boolean) {
+        val id = node.viewIdResourceName?.substringAfter(":id/")
+        val isNotification = id == "notification_icon_area" || id == "notificationIcons" ||
+            id?.startsWith("ongoing_") == true || (id != null && NOTIFICATION_KEY.matches(id))
+        if (isNotification) {
+            if (!ignoreNotifications) node.visibleRect()?.let { others += it }
+            return
+        }
+        val text = node.text?.toString()
+        if (text != null && TIME_TEXT.matches(text.trim())) {
+            node.visibleRect()?.let { clock += it }
+            return
+        }
+        if (node.childCount == 0) {
+            node.visibleRect()?.let { others += it }
+            return
+        }
+        for (i in 0 until node.childCount) node.getChild(i)?.let { collectStart(it, clock, others, ignoreNotifications) }
+    }
+
+    private fun nodes(root: AccessibilityNodeInfo, id: String): List<AccessibilityNodeInfo> =
+        runCatching { root.findAccessibilityNodeInfosByViewId("$SYSTEMUI:id/$id") }.getOrNull().orEmpty()
+
+    private fun visibleBounds(root: AccessibilityNodeInfo, id: String): List<Rect> =
+        nodes(root, id).mapNotNull { it.visibleRect() }
+
+    private fun childBounds(root: AccessibilityNodeInfo, id: String): List<Rect> =
+        nodes(root, id).filter { it.isVisibleToUser }.flatMap { parent ->
+            (0 until parent.childCount).mapNotNull { parent.getChild(it)?.visibleRect() }
+        }
+
+    private fun AccessibilityNodeInfo.visibleRect(): Rect? {
+        if (!isVisibleToUser) return null
+        val r = Rect().also { getBoundsInScreen(it) }
+        return r.takeUnless { it.isEmpty }
+    }
+}

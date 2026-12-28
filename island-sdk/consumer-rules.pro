@@ -1,0 +1,2 @@
+-keep class com.walker.walkercapsule.sdk.** { *; }
+-keepclassmembers class com.walker.walkercapsule.sdk.** { *; }
