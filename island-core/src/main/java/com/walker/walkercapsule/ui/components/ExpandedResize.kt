@@ -49,7 +49,7 @@ fun Modifier.resizableCard(resize: ExpandedResize): Modifier =
     heightIn(max = resize.maxHeight).onSizeChanged { resize.onMeasured(it.height) }
 
 @Composable
-fun IslandExpandedScope.rememberExpandedResize(prefKey: String): ExpandedResize {
+fun IslandExpandedScope.rememberExpandedResize(prefKey: String, extraMinHeight: Dp = 0.dp): ExpandedResize {
     val context = LocalContext.current
     val density = LocalDensity.current
     val settings = remember { IslandSettings(context) }
@@ -60,7 +60,10 @@ fun IslandExpandedScope.rememberExpandedResize(prefKey: String): ExpandedResize 
         if (spec.maxExpandedHeight != Dp.Unspecified) minOf(it, spec.maxExpandedHeight) else it
     }
     val minHeight = spec.compactHeight + spec.expandedTopPadding + 96.dp
-    val maxHeight = limit.floatValue.takeIf { it > 0f }?.dp?.coerceIn(minHeight, screenCap) ?: screenCap
+    val baseMax = limit.floatValue.takeIf { it > 0f }?.dp?.coerceIn(minHeight, screenCap) ?: screenCap
+    // Content that needs more room (e.g. a notification picture) may exceed the
+    // stored limit so it isn't squeezed to zero height.
+    val maxHeight = maxOf(baseMax, (minHeight + extraMinHeight).coerceAtMost(screenCap))
     val measured = remember { IntArray(1) }
     val start = remember { FloatArray(1) }
     return ExpandedResize(

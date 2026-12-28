@@ -125,7 +125,7 @@ fun NotificationExpanded(
     val sidePadding = spec.expandedPadding + spec.expandedCorner * 0.35f
     val glowColor = alert.appColor?.let { Color(it) } ?: Color.White
     IslandSurfaceAccent(glowColor)
-    val resize = scope.rememberExpandedResize(IslandSettings.KEY_ISLAND_NOTIF_MAX_HEIGHT)
+    val resize = scope.rememberExpandedResize(IslandSettings.KEY_ISLAND_NOTIF_MAX_HEIGHT, extraMinHeight = if (alert.image != null) 230.dp else 0.dp)
     val density = LocalDensity.current
     val imeInset = WindowInsets.ime.getBottom(density)
     var cardTop by remember { mutableIntStateOf(0) }
@@ -169,7 +169,7 @@ fun NotificationExpanded(
                         }
                     },
                 )
-                Column(Modifier.weight(1f, fill = false)) {
+                Column {
                 if (message.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -190,7 +190,6 @@ fun NotificationExpanded(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .weight(1f, fill = false)
                             .padding(horizontal = sidePadding)
                             .layout { measurable, constraints ->
                                 val full = constraints.maxWidth
