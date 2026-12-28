@@ -43,7 +43,8 @@ fun MarqueeText(
     fadeEnd: Boolean = true,
     fadeWidth: Dp = 14.dp,
     reportProgress: Boolean = false,
-) = MarqueeText(AnnotatedString(text), style, modifier, textAlign, fadeStart, fadeEnd, fadeWidth, reportProgress)
+    respectStill: Boolean = true,
+) = MarqueeText(AnnotatedString(text), style, modifier, textAlign, fadeStart, fadeEnd, fadeWidth, reportProgress, respectStill)
 
 @Composable
 fun MarqueeText(
@@ -55,6 +56,7 @@ fun MarqueeText(
     fadeEnd: Boolean = true,
     fadeWidth: Dp = 14.dp,
     reportProgress: Boolean = false,
+    respectStill: Boolean = true,
 ) {
     // Trim.None + generous line height: keep full ascent/descent in the
     // layout box, otherwise the offscreen marquee layer clips glyphs
@@ -75,7 +77,7 @@ fun MarqueeText(
         val overflows = constraints.hasBoundedWidth && textWidth > constraints.maxWidth
         if (!overflows) {
             Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
-        } else if (islandStill()) {
+        } else if (respectStill && islandStill()) {
             Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         } else {
             val velocity = MARQUEE_VELOCITY_DP_PER_S * MarqueeSpeed.multiplier

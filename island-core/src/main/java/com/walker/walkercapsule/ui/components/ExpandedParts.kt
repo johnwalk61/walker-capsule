@@ -129,6 +129,7 @@ fun IslandExpandedScope.CameraRow(
                         ),
                     ),
                     modifier = Modifier.fillMaxWidth(),
+                    respectStill = false,
                 )
             }
         }

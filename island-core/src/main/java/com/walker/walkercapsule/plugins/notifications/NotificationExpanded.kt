@@ -134,7 +134,18 @@ fun NotificationExpanded(
     val sidePadding = spec.expandedPadding + spec.expandedCorner * 0.35f
     val glowColor = alert.appColor?.let { Color(it) } ?: Color.White
     IslandSurfaceAccent(glowColor)
-    val resize = scope.rememberExpandedResize(IslandSettings.KEY_ISLAND_NOTIF_MAX_HEIGHT, extraMinHeight = if (alert.image != null) 230.dp else 0.dp)
+    // Let short bodies fit fully instead of clipping at the stored card
+    // height; longer text still scrolls within the body viewport.
+    val estimateLines = if (message.isBlank()) 0 else {
+        val charsPerLine = ((spec.expandedWidth - sidePadding * 2) / 8.5.dp).toInt().coerceAtLeast(10)
+        (message.length + charsPerLine - 1) / charsPerLine
+    }
+    val textExtra = ((estimateLines * 25) - 30).coerceAtLeast(0).dp.coerceAtMost(180.dp)
+    val resize = scope.rememberExpandedResize(
+        IslandSettings.KEY_ISLAND_NOTIF_MAX_HEIGHT,
+        extraMinHeight = (if (alert.image != null) 230.dp else 0.dp) + textExtra +
+            (if (alert.actions.isNotEmpty()) 80.dp else 0.dp),
+    )
     val density = LocalDensity.current
     val imeInset = WindowInsets.ime.getBottom(density)
     var cardTop by remember { mutableIntStateOf(0) }

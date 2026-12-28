@@ -720,6 +720,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun onTimeout() {
         val c = ctx ?: return
         if (pendingPopUp) return
+        // Keep a Now Playing recognition on screen while its notification
+        // is active; it leaves when the notification expires or another
+        // alert takes focus.
+        if (showingHere() && currentAlert()?.let(::isNowPlayingRecognition) == true) {
+            scheduleTimeout()
+            return
+        }
         if (settings.isIslandTimeoutAfterMarqueeEnabled() && c.currentStage() == IslandStage.Line) {
             val remaining = MarqueeProgress.remainingMs()
             if (remaining > 0L) {
