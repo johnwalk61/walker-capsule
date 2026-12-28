@@ -25,6 +25,7 @@
             <action android:name="com.walker.walkercapsule.PROVIDER" />
         </intent>
         <package android:name="com.android.systemui" />
+        <package android:name="moe.shizuku.privileged.api" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
