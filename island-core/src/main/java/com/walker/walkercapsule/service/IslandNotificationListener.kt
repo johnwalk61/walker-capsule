@@ -6,6 +6,8 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.Person
 import android.app.RemoteInput
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
@@ -18,6 +20,7 @@ import android.media.MediaMetadata
 import android.media.Rating
 import android.media.session.MediaController
 import android.media.session.MediaSession
+import android.media.session.MediaSessionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -41,6 +44,7 @@ import com.walker.walkercapsule.bridge.api.IslandBridgeContract
 import com.walker.walkercapsule.domain.model.ProgressNotificationData
 import com.walker.walkercapsule.remote.ProviderTrustStore
 import com.walker.walkercapsule.remote.RemoteProviderOptions
+import com.walker.walkercapsule.IslandHost
 import com.walker.walkercapsule.plugins.media.MediaSessionSource
 import com.walker.walkercapsule.plugins.notifications.OtpExtractor
 import com.walker.walkercapsule.utils.AppIconUtil
@@ -102,6 +106,8 @@ open class IslandNotificationListener : NotificationListenerService() {
 
         @Volatile
         private var latestArt: Pair<Long, Bitmap>? = null
+        private var latestArtTitle: String? = null
+        private var latestArtArtist: String? = null
 
         @Volatile
         var instance: IslandNotificationListener? = null
@@ -357,12 +363,16 @@ open class IslandNotificationListener : NotificationListenerService() {
             val artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)
             if (title.isNullOrBlank()) return@runOffMain
             val bitmap = extractBitmap(metadata, sbn) ?: return@runOffMain
-            keepArtwork(abs("${title}_$artist".hashCode().toLong()), bitmap)
+            keepArtwork(abs("${title}_$artist".hashCode().toLong()), bitmap, title, artist)
         }
     }
 
-    protected fun keepArtwork(hash: Long, bitmap: Bitmap?) {
+    protected fun keepArtwork(hash: Long, bitmap: Bitmap?, title: String? = null, artist: String? = null) {
         latestArt = bitmap?.let { hash to it }
+        if (bitmap != null) {
+            latestArtTitle = title
+            latestArtArtist = artist
+        }
     }
 
     // Its own notifications, except the ones that stand in for another app's
@@ -1300,9 +1310,66 @@ open class IslandNotificationListener : NotificationListenerService() {
             chatIcon = chatIcon,
             themedIcon = if (themedBubble) AppIconUtil.monochromeAppIcon(this, sbn.packageName) else null,
             smallIcon = smallIconBitmap,
-            image = contentImage(notif),
+            image = contentImage(notif) ?: nowPlayingImage(sbn, title),
             expandedText = expandedText,
         )
+    }
+
+    // Now Playing recognitions carry no artwork of their own, so borrow the
+    // art of the matching track from the artwork cache or an active local
+    // media session when the same song is playing on this device.
+    private fun nowPlayingImage(sbn: StatusBarNotification, title: String): Bitmap? {
+        if (!isNowPlayingRecognition(sbn)) return null
+        val cachedTitle = latestArtTitle
+        if (cachedTitle != null && matchesNowPlaying(title, cachedTitle, latestArtArtist)) {
+            latestArt?.second?.let { return scaledImage(it) }
+        }
+        // Exact cache keys for every possible "Song by Artist" split.
+        var from = 0
+        while (true) {
+            val idx = title.indexOf(" by ", from)
+            if (idx < 0) break
+            val song = title.substring(0, idx).trim()
+            val artist = title.substring(idx + 4).trim()
+            if (song.isNotBlank() && artist.isNotBlank()) {
+                getCachedBitmap(abs("${song}_$artist".hashCode().toLong()))?.let { return scaledImage(it) }
+            }
+            from = idx + 4
+        }
+        val manager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager ?: return null
+        val component = ComponentName(applicationContext, IslandHost.current.notificationListener)
+        val controllers = runCatching { manager.getActiveSessions(component) }.getOrNull() ?: return null
+        for (controller in controllers) {
+            val metadata = controller.metadata ?: continue
+            val song = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)
+            if (song.isNullOrBlank()) continue
+            val artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                ?: metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+            if (!matchesNowPlaying(title, song, artist)) continue
+            MediaSessionSource.artwork(this, metadata)?.let { return scaledImage(it) }
+        }
+        return null
+    }
+
+    private fun matchesNowPlaying(npTitle: String, sessionTitle: String, sessionArtist: String?): Boolean {
+        val np = normalizeTrackText(npTitle)
+        val song = normalizeTrackText(sessionTitle)
+        if (song.isBlank() || np.isBlank()) return false
+        if (np == song) return true
+        val prefix = "$song by "
+        if (!np.startsWith(prefix)) return false
+        val artist = normalizeTrackText(sessionArtist ?: "")
+        if (artist.isBlank()) return true
+        val rest = np.removePrefix(prefix)
+        return rest == artist || rest.startsWith(artist) || artist.startsWith(rest)
+    }
+
+    private fun normalizeTrackText(value: String): String {
+        var s = value.lowercase().trim().replace(Regex("\\s+"), " ")
+        s = s.substringBefore(" (").substringBefore(" [")
+        s = s.substringBefore(" feat.").substringBefore(" feat ").substringBefore(" ft.").substringBefore(" ft ")
+        s = s.substringBefore(" - remaster").substringBefore(" - live").substringBefore(" - edit").substringBefore(" - version")
+        return s.trim().trimEnd(',', '-', ':')
     }
 
     private fun contentImage(notif: Notification): Bitmap? {
