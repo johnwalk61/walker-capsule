@@ -137,6 +137,9 @@ open class IslandNotificationListener : NotificationListenerService() {
                     alertListeners.add(listener)
                 }
             }
+            // Replay invalidation for late registrants (plugin started after
+            // the listener connected), so seeded alerts aren't missed.
+            if (instance != null) listener.onNotificationAlertsInvalidated()
         }
 
         fun removeNotificationAlertListener(listener: NotificationAlertListener) {
@@ -410,7 +413,19 @@ open class IslandNotificationListener : NotificationListenerService() {
             notification.category?.contains("navigation", ignoreCase = true) == true
     }
 
+    private fun isNowPlayingRecognition(sbn: StatusBarNotification): Boolean {
+        val pkg = sbn.packageName
+        if (pkg != "com.google.android.as" && pkg != "com.google.android.apps.pixel.nowplaying") return false
+        val channel = sbn.notification.channelId?.lowercase() ?: ""
+        return channel.contains("ambientmusic") || channel.contains("nowplaying") ||
+            channel.contains("now_playing") ||
+            sbn.notification.category == Notification.CATEGORY_TRANSPORT
+    }
+
     protected fun isMediaNotification(sbn: StatusBarNotification): Boolean {
+        // Now Playing recognitions use the transport category but have no
+        // media session; treat them as regular notifications so they show.
+        if (isNowPlayingRecognition(sbn)) return false
         val category = sbn.notification.category
         if (category == Notification.CATEGORY_TRANSPORT) return true
 

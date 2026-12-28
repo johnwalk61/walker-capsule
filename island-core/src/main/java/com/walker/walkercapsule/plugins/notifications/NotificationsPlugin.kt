@@ -216,7 +216,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
 
         override fun onNotificationAlertsInvalidated() {
-            ctx?.mainHandler?.post { if (hub()) syncHub() }
+            ctx?.mainHandler?.post { if (hub()) syncHub() else seedAlerts() }
         }
     }
 
@@ -449,7 +449,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             syncHub()
         } else {
             if (alerts.removeAll { it.hubOnly || it.ongoing }) currentIndex = currentIndex.coerceIn(0, (alerts.size - 1).coerceAtLeast(0))
-            if (alerts.isEmpty()) clearAll() else render()
+            seedAlerts()
         }
     }
 
@@ -472,7 +472,27 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun applyHub(allLive: List<ActiveNotificationAlert>) {
-        val live = allLive.filter { passesFilters(it, forHub = true, includeSilent = true) }
+        mergeAlerts(allLive.filter { passesFilters(it, forHub = true, includeSilent = true) })
+    }
+
+    // Non-hub mode never seeded pre-existing notifications (only live posts
+    // appeared), so shade notifications from before the listener connected
+    // were invisible on the island. Seed them through the same filters.
+    private var seedGeneration = 0
+
+    private fun seedAlerts() {
+        val generation = ++seedGeneration
+        val listener = IslandNotificationListener.instance ?: return
+        listener.hubAlertsAsync { live ->
+            if (generation == seedGeneration && ctx != null) {
+                val seeded = live.map { it.copy(hubOnly = false) }.filter { passesFilters(it) }
+                android.util.Log.d("WalkerCapsule", "seedAlerts: ${seeded.size}/${live.size} alerts")
+                mergeAlerts(seeded)
+            }
+        }
+    }
+
+    private fun mergeAlerts(live: List<ActiveNotificationAlert>) {
         val liveKeys = live.mapTo(HashSet()) { it.key }
         val stale = alerts.filter { it.key !in liveKeys && !it.key.startsWith("simulated_") }
         stale.forEach { removeQuietly(it.key) }
@@ -546,6 +566,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (ctx?.isContentSuppressed?.invoke() == true) clearAll() else render()
     }
 
+    private fun isNowPlayingRecognition(alert: ActiveNotificationAlert): Boolean =
+        (alert.packageName == "com.google.android.as" || alert.packageName == "com.google.android.apps.pixel.nowplaying") &&
+            (alert.categoryId?.contains("ambientmusic", ignoreCase = true) == true ||
+                alert.categoryId?.contains("nowplaying", ignoreCase = true) == true)
+
     private fun passesFilters(alert: ActiveNotificationAlert, forHub: Boolean = false, includeSilent: Boolean = false): Boolean {
         // Ongoing notifications never show on the island (incl. system notices
         // like the wireless-debugging indicator)
@@ -555,6 +580,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             alert.title.contains("wireless debugging", ignoreCase = true) ||
             alert.text.contains("wireless debugging", ignoreCase = true)
         ) return false
+        if (isNowPlayingRecognition(alert)) return true
         if (!includeSilent && alert.isSilent && settings.isIslandNotifSkipSilentEnabled() && (!forHub || (!alert.ongoing && !settings.isIslandNotifHubIncludeSilent()))) return false
         if (alert.blockedByDnd && settings.isIslandNotifFollowDndEnabled()) return false
         if (isOtp(alert) && settings.isIslandOtpBypassFilterEnabled()) return true
