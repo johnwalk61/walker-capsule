@@ -116,7 +116,6 @@ fun IslandExpandedScope.CameraRow(
                 MarqueeText(
                     text = title,
                     style = IslandTextStyles.title.copy(fontSize = 17.sp),
-                    modifier = Modifier.morphTag(IslandMorph.TITLE),
                 )
             }
         }

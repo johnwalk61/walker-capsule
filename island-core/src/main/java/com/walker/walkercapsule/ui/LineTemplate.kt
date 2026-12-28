@@ -85,7 +85,7 @@ fun LineTemplate(
             ) {
                 leadingSlot()
                 if (line.showLeftIcon) icon()
-                LineText(line.start, TextAlign.Start, FontWeight.SemiBold, Modifier.weight(1f).morphTag(IslandMorph.TITLE))
+                LineText(line.start, TextAlign.Start, FontWeight.SemiBold, Modifier.weight(1f))
             }
             Spacer(Modifier.width(spec.cameraSlotWidth))
             Row(
@@ -115,7 +115,7 @@ fun LineTemplate(
                     text = if (line.counter) AnnotatedString(line.start) else mergedLineText(line),
                     style = IslandTextStyles.line,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.weight(1f).morphTag(IslandMorph.TITLE),
+                    modifier = Modifier.weight(1f),
                     reportProgress = true,
                 )
                 if (line.counter) RollingText(line.end, style = IslandTextStyles.line)
@@ -150,7 +150,7 @@ private fun CondensedLine(line: LineContent, spec: IslandLayoutSpec, startInset:
         Box(Modifier.squareFit(spec.cellSize).morphTag(IslandMorph.ICON), contentAlignment = Alignment.Center) { line.icon() }
     }
     val title: @Composable (Dp) -> Unit = { width ->
-        MarqueeText(text = line.start, style = style, textAlign = TextAlign.Start, modifier = Modifier.width(width).morphTag(IslandMorph.TITLE), reportProgress = true)
+        MarqueeText(text = line.start, style = style, textAlign = TextAlign.Start, modifier = Modifier.width(width), reportProgress = true)
     }
     val leadingSlot: @Composable () -> Unit = { LeadingSlot(leading, spec) }
     val leadingWidth = leading?.let { it.width + spec.cellSpacing } ?: 0.dp
