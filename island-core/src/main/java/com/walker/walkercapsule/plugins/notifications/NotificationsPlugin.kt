@@ -547,6 +547,14 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun passesFilters(alert: ActiveNotificationAlert, forHub: Boolean = false, includeSilent: Boolean = false): Boolean {
+        // Ongoing notifications never show on the island (incl. system notices
+        // like the wireless-debugging indicator)
+        if (alert.ongoing) return false
+        if (alert.packageName == "android") return false
+        if (alert.categoryId?.contains("wireless_adb", ignoreCase = true) == true ||
+            alert.title.contains("wireless debugging", ignoreCase = true) ||
+            alert.text.contains("wireless debugging", ignoreCase = true)
+        ) return false
         if (!includeSilent && alert.isSilent && settings.isIslandNotifSkipSilentEnabled() && (!forHub || (!alert.ongoing && !settings.isIslandNotifHubIncludeSilent()))) return false
         if (alert.blockedByDnd && settings.isIslandNotifFollowDndEnabled()) return false
         if (isOtp(alert) && settings.isIslandOtpBypassFilterEnabled()) return true

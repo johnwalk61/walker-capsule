@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -164,7 +165,7 @@ fun ConnectedButtonRow(
     val context = LocalContext.current
     val outer = height / 2
     val inner = 4.dp
-    Row(modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier.fillMaxWidth().heightIn(min = height), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEachIndexed { index, item ->
             val shape: Shape = when {
                 items.size == 1 -> RoundedCornerShape(outer)
@@ -176,7 +177,7 @@ fun ConnectedButtonRow(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(height)
+                    .heightIn(min = height)
                     .clip(shape)
                     .alpha(alpha)
                     .background(item.container ?: container)

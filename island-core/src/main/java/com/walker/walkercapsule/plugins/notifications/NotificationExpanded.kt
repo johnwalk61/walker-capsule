@@ -5,7 +5,6 @@ import com.walker.walkercapsule.ui.components.resizableCard
 import com.walker.walkercapsule.ui.components.rememberExpandedResize
 import com.walker.walkercapsule.ui.components.ResizeHandle
 import com.walker.walkercapsule.ui.IslandLiveResize
-import androidx.compose.ui.draw.clipToBounds
 import com.walker.walkercapsule.data.IslandSettings
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
@@ -169,7 +168,7 @@ fun NotificationExpanded(
                         }
                     },
                 )
-                Column(Modifier.weight(1f, fill = false).clipToBounds()) {
+                Column(Modifier.weight(1f, fill = false)) {
                 if (message.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -253,7 +252,7 @@ private fun ActionBar(
     val height = lerp(ACTION_HEIGHT, REPLY_HEIGHT, progress)
     val outer = height / 2
     Row(
-        modifier.fillMaxWidth().height(height),
+        modifier.fillMaxWidth().heightIn(min = height),
         horizontalArrangement = Arrangement.spacedBy(4.dp * (1f - progress)),
     ) {
         actions.forEachIndexed { index, action ->
@@ -269,7 +268,7 @@ private fun ActionBar(
             Box(
                 modifier = Modifier
                     .weight(if (morphing) 1f + progress * 40f else (1f - progress).coerceAtLeast(0.001f))
-                    .height(height)
+                    .heightIn(min = height)
                     .graphicsLayer { if (!morphing) alpha = 1f - progress }
                     .clip(shape)
                     .background(Color.White.copy(alpha = if (morphing) 0.2f - 0.06f * progress else 0.2f))
@@ -347,7 +346,7 @@ private fun ReplyInput(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(REPLY_HEIGHT)
+            .heightIn(min = REPLY_HEIGHT)
             .padding(start = 18.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

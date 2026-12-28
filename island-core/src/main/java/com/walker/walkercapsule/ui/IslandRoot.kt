@@ -2648,7 +2648,7 @@ private fun DismissReveal(fromStart: Boolean, progress: () -> Float, corner: Dp,
             },
         ) {
             Icon(painterResource(R.drawable.rounded_close_24), contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-            TranslatableText(R.string.action_dismiss, style = IslandTextStyles.title)
+            TranslatableText(R.string.action_dismiss, style = IslandTextStyles.title, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -2767,6 +2767,8 @@ private fun SwipeIntentChip(intent: SwipeIntent?, modifier: Modifier) {
             Text(
                 stringResource(if (hide) R.string.island_action_hide else R.string.action_dismiss),
                 style = IslandTextStyles.line.copy(color = ink, fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }

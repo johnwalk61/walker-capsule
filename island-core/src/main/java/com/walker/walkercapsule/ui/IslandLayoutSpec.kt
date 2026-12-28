@@ -25,6 +25,7 @@ data class IslandLayoutSpec(
     val expandedScale: Float = 1f,
     val carouselScale: Float = 1f,
     val fontScale: Float = 1f,
+    val systemFontScale: Float = 1f,
     val expandedOutset: Dp = 0.dp,
     val maxExpandedHeight: Dp = Dp.Unspecified,
     val cameraPresence: Float = 1f,
@@ -77,7 +78,7 @@ data class IslandLayoutSpec(
     val chips: Boolean = false,
     val iconMaterialYou: Boolean = true,
 ) {
-    val compactHeight: Dp get() = cameraDiameter + verticalGap * 2
+    val compactHeight: Dp get() = maxOf(cameraDiameter + verticalGap * 2, 36.dp * fontScale * systemFontScale)
     val cameraSlotWidth: Dp get() = (cameraDiameter + cameraGap * 2) * cameraPresence
     val cellSize: Dp get() = (cameraDiameter + (verticalGap - contentGap) * 2).coerceAtLeast(cameraDiameter * 0.5f)
     val cellSpacing: Dp get() = contentGap

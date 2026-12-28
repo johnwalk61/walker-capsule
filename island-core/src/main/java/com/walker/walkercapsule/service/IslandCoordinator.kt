@@ -1039,6 +1039,7 @@ class IslandCoordinator(
             expandedScale = scale,
             carouselScale = settings.getIslandCarouselScale().coerceIn(0.6f, 1.6f),
             fontScale = settings.getIslandFontScale().coerceIn(0.8f, 1.3f),
+            systemFontScale = service.resources.configuration.fontScale,
             expandedOutset = (expandedWidth * (scale - 1f) / 2f).dp,
             cameraAnchor = geo.anchor,
             cameraPresence = if (geo.hasSlot) 1f else 0f,
