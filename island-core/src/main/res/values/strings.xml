@@ -710,6 +710,7 @@
     <string name="shizuku_not_running">Shizuku isn\'t running — start it first</string>
     <string name="shizuku_setup_done">Permissions granted via Shizuku</string>
     <string name="shizuku_setup_failed">Shizuku setup failed</string>
+    <string name="shizuku_restarting">Shizuku restarted — restarting app to reconnect…</string>
     <string name="app_walker_climate">Walker Climate</string>
     <string name="app_medication_manager">Medication Manager</string>
 </resources>

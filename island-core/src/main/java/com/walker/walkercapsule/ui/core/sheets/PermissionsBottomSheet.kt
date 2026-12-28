@@ -89,7 +89,10 @@ fun PermissionsBottomSheet(
 
             fun shizukuReady(): Boolean = when {
                 !ShizukuGrants.isInstalled(context) -> { toast(R.string.shizuku_not_installed); false }
-                !ShizukuGrants.isRunning() -> { toast(R.string.shizuku_not_running); false }
+                !ShizukuGrants.isRunning() -> {
+                    if (ShizukuGrants.recoverBinderByRestart(context)) toast(R.string.shizuku_restarting) else toast(R.string.shizuku_not_running)
+                    false
+                }
                 !ShizukuGrants.hasPermission() -> { ShizukuGrants.requestPermission(context); false }
                 else -> true
             }

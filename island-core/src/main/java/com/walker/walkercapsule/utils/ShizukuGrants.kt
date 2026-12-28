@@ -1,6 +1,11 @@
 package com.walker.walkercapsule.utils
 
 import android.content.ComponentName
+import android.os.Looper
+import android.os.Handler
+import android.content.Intent
+import android.app.PendingIntent
+import android.app.AlarmManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.Settings
@@ -28,6 +33,7 @@ object ShizukuGrants {
 
     @Volatile private var listenerRegistered = false
 
+
     private val newProcessMethod by lazy {
         Shizuku::class.java.getDeclaredMethod(
             "newProcess",
@@ -41,6 +47,31 @@ object ShizukuGrants {
         runCatching { context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0) }.isSuccess || isRunning()
 
     fun isRunning(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+
+    /**
+     * Recovers a stale binder after the Shizuku server restarted while this
+     * process was already running (the server only pushes fresh binders to
+     * newly started client processes, so pingBinder stays false until then).
+     * Restarts the process once (rate-limited) so it re-receives the binder.
+     * Returns true when a restart was scheduled.
+     */
+    fun recoverBinderByRestart(context: Context): Boolean {
+        val prefs = context.getSharedPreferences("shizuku_recovery", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("last_restart_at", 0L) < 10 * 60 * 1000L) return false
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return false
+        prefs.edit().putLong("last_restart_at", now).apply()
+        val pi = PendingIntent.getActivity(
+            context, 7101,
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        alarms.set(AlarmManager.RTC_WAKEUP, now + 800, pi)
+        Handler(Looper.getMainLooper()).postDelayed({ kotlin.system.exitProcess(0) }, 700)
+        return true
+    }
+
 
     fun hasPermission(): Boolean =
         isRunning() && runCatching {

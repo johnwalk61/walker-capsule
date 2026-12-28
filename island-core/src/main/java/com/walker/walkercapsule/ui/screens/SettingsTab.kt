@@ -202,7 +202,10 @@ fun PermissionsContent(viewModel: IslandViewModel) {
     val shizukuInstalled = remember { ShizukuGrants.isInstalled(context) }
     fun shizukuReady(): Boolean = when {
         !ShizukuGrants.isInstalled(context) -> { toast(context, R.string.shizuku_not_installed); false }
-        !ShizukuGrants.isRunning() -> { toast(context, R.string.shizuku_not_running); false }
+        !ShizukuGrants.isRunning() -> {
+            if (ShizukuGrants.recoverBinderByRestart(context)) toast(context, R.string.shizuku_restarting) else toast(context, R.string.shizuku_not_running)
+            false
+        }
         !ShizukuGrants.hasPermission() -> { ShizukuGrants.requestPermission(context); false }
         else -> true
     }
