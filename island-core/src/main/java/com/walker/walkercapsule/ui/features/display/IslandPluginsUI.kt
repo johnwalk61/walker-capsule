@@ -166,7 +166,8 @@ fun IslandPluginsUI(
                     iconRes = R.drawable.ic_island_24,
                     title = stringResource(R.string.island_title),
                     modifier = Modifier.link("enable"),
-                    isChecked = viewModel.isIslandEnabled.value && viewModel.has(IslandPermission.ACCESSIBILITY),
+                    description = stringResource(R.string.island_enable_desc),
+                    isChecked = viewModel.isIslandEnabled.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
                         if (checked) {

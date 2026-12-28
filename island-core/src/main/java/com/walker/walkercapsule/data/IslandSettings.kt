@@ -431,6 +431,7 @@ class IslandSettings(
         const val ISLAND_LIVE_ORDER_RECENT = "recent"
         const val ISLAND_LIVE_ORDER_PRIORITY = "priority"
         const val KEY_ISLAND_NOTIF_SKIP_SILENT = "island_notif_skip_silent"
+        const val KEY_ISLAND_NOTIF_NOW_PLAYING = "island_notif_now_playing"
         const val KEY_ISLAND_NOTIF_SHOW_TIME = "island_notif_show_time"
         const val KEY_ISLAND_NOTIF_FOLLOW_DND = "island_notif_follow_dnd"
         const val KEY_ISLAND_NOTIF_FILTER_APPS = "island_notif_filter_apps"
@@ -1610,6 +1611,8 @@ class IslandSettings(
 
     fun isIslandNotifSkipSilentEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SKIP_SILENT, true)
     fun setIslandNotifSkipSilentEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SKIP_SILENT, enabled)
+    fun isIslandNotifNowPlayingEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_NOW_PLAYING, true)
+    fun setIslandNotifNowPlayingEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_NOW_PLAYING, enabled)
     fun isIslandNotifShowTimeEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SHOW_TIME, true)
     fun setIslandNotifShowTimeEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SHOW_TIME, enabled)
 

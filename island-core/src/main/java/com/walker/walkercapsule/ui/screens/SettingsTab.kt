@@ -58,7 +58,7 @@ private const val CONFIG_FILE_NAME = "island-config.json"
 private const val CONFIG_MIME = "application/json"
 
 @Composable
-fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
+fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit, onOpenLink: (List<String>) -> Unit = {}) {
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -85,6 +85,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
     }
 
     SettingsColumn {
+        SettingsSearchField(onOpenLink)
         RoundedCardContainer {
             FeatureCard(
                 title = stringResource(R.string.settings_section_permissions),

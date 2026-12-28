@@ -157,6 +157,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandSecondaryBubbleSplit = mutableStateOf(false)
     val islandLiveOrder = mutableStateOf(IslandSettings.ISLAND_LIVE_ORDER_RECENT)
     val isIslandNotifSkipSilent = mutableStateOf(true)
+    val isIslandNotifNowPlaying = mutableStateOf(true)
     val isIslandNotifShowTime = mutableStateOf(true)
     val isIslandNotifFollowDnd = mutableStateOf(true)
     val isIslandNotifFilterApps = mutableStateOf(false)
@@ -371,6 +372,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandSecondaryBubbleSplit.value = settings.isIslandSecondaryBubbleSplitEnabled()
         islandLiveOrder.value = settings.getIslandLiveOrder()
         isIslandNotifSkipSilent.value = settings.isIslandNotifSkipSilentEnabled()
+        isIslandNotifNowPlaying.value = settings.isIslandNotifNowPlayingEnabled()
         isIslandNotifShowTime.value = settings.isIslandNotifShowTimeEnabled()
         isIslandNotifFollowDnd.value = settings.isIslandNotifFollowDndEnabled()
         isIslandNotifFilterApps.value = settings.isIslandNotifFilterAppsEnabled()
@@ -1196,6 +1198,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandNotifSkipSilent(enabled: Boolean) {
         isIslandNotifSkipSilent.value = enabled
         settings.setIslandNotifSkipSilentEnabled(enabled)
+    }
+
+    fun setIslandNotifNowPlaying(enabled: Boolean) {
+        isIslandNotifNowPlaying.value = enabled
+        settings.setIslandNotifNowPlayingEnabled(enabled)
     }
 
     fun setIslandNotifShowTime(enabled: Boolean) {

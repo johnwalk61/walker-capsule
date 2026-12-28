@@ -580,7 +580,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             alert.title.contains("wireless debugging", ignoreCase = true) ||
             alert.text.contains("wireless debugging", ignoreCase = true)
         ) return false
-        if (isNowPlayingRecognition(alert)) return true
+        if (isNowPlayingRecognition(alert)) return settings.isIslandNotifNowPlayingEnabled()
         if (!includeSilent && alert.isSilent && settings.isIslandNotifSkipSilentEnabled() && (!forHub || (!alert.ongoing && !settings.isIslandNotifHubIncludeSilent()))) return false
         if (alert.blockedByDnd && settings.isIslandNotifFollowDndEnabled()) return false
         if (isOtp(alert) && settings.isIslandOtpBypassFilterEnabled()) return true
@@ -723,7 +723,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         // Keep a Now Playing recognition on screen while its notification
         // is active; it leaves when the notification expires or another
         // alert takes focus.
-        if (showingHere() && currentAlert()?.let(::isNowPlayingRecognition) == true) {
+        if (showingHere() && settings.isIslandNotifNowPlayingEnabled() && currentAlert()?.let(::isNowPlayingRecognition) == true) {
             scheduleTimeout()
             return
         }

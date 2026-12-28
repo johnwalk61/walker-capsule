@@ -1548,6 +1548,18 @@ fun IslandNotificationSettingsUI(
             )
 
             IconToggleItem(
+                iconRes = R.drawable.rounded_music_note_24,
+                title = stringResource(R.string.island_notif_now_playing_title),
+                modifier = Modifier.link("notif_now_playing"),
+                description = stringResource(R.string.island_notif_now_playing_desc),
+                isChecked = viewModel.isIslandNotifNowPlaying.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandNotifNowPlaying(checked)
+                },
+            )
+
+            IconToggleItem(
                 iconRes = R.drawable.rounded_schedule_24,
                 title = stringResource(R.string.island_notif_show_time_title),
                 modifier = Modifier.link("notif_show_time"),

@@ -407,6 +407,16 @@ fun IslandMainScreen(
                                             IslandTab.SETTINGS -> SettingsTab(
                                                 viewModel = viewModel,
                                                 onOpenPermissions = { navigation.navigate(IslandRoute.Permissions) },
+                                                onOpenLink = { link ->
+                                                    val place = LinkPlace.from(link.firstOrNull())
+                                                    if (place != null) {
+                                                        val hidden = place.tab !in tabs
+                                                        LinkTarget.follow(if (hidden) LinkPlace.SETTINGS.path + DUO_LINK_KEY else link)
+                                                        navigation.popToHome()
+                                                        scope.launch { jumpToTab(tabs.indexOf(if (hidden) IslandTab.SETTINGS else place.tab)) }
+                                                        if (!hidden) place.route?.let(navigation::navigate)
+                                                    }
+                                                },
                                             )
                                         }
                                         }
