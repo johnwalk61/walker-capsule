@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isUnspecified
 import com.walker.walkercapsule.ui.state.MarqueeSpeed
 
 private const val MARQUEE_INITIAL_DELAY_MS = 1200L
@@ -55,10 +56,13 @@ fun MarqueeText(
     fadeWidth: Dp = 14.dp,
     reportProgress: Boolean = false,
 ) {
-    // Trim.None: keep full ascent/descent in the layout box, otherwise the
-    // offscreen marquee layer clips descenders (g, p, y) at large font scales.
+    // Trim.None + generous line height: keep full ascent/descent in the
+    // layout box, otherwise the offscreen marquee layer clips glyphs
+    // (ascenders and descenders) at large font scales.
     val resolved = remember(style, text) {
-        style.forContent(text.text).copy(
+        val base = style.forContent(text.text)
+        base.copy(
+            lineHeight = if (base.fontSize.isUnspecified) base.lineHeight else base.fontSize * 1.4f,
             lineHeightStyle = LineHeightStyle(
                 alignment = LineHeightStyle.Alignment.Proportional,
                 trim = LineHeightStyle.Trim.None,
