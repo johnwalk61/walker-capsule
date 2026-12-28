@@ -21,6 +21,7 @@ import com.walker.walkercapsule.state.MarqueeProgress
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,16 @@ fun MarqueeText(
     fadeWidth: Dp = 14.dp,
     reportProgress: Boolean = false,
 ) {
-    val resolved = remember(style, text) { style.forContent(text.text) }
+    // Trim.None: keep full ascent/descent in the layout box, otherwise the
+    // offscreen marquee layer clips descenders (g, p, y) at large font scales.
+    val resolved = remember(style, text) {
+        style.forContent(text.text).copy(
+            lineHeightStyle = LineHeightStyle(
+                alignment = LineHeightStyle.Alignment.Proportional,
+                trim = LineHeightStyle.Trim.None,
+            ),
+        )
+    }
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier) {
         val textWidth = remember(text, resolved) { measurer.measure(text, resolved, maxLines = 1, softWrap = false).size.width }
