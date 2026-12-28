@@ -426,6 +426,8 @@
     <string name="island_notif_skip_silent_desc">Ignore notifications that arrive without sound</string>
     <string name="island_notif_now_playing_title">Now Playing recognitions</string>
     <string name="island_notif_now_playing_desc">Show songs recognised by Google Now Playing on the island</string>
+    <string name="island_notif_hold_now_playing_title">Keep Now Playing on screen</string>
+    <string name="island_notif_hold_now_playing_desc">Hold the current song on the island while its notification is active, instead of timing out like other notifications</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_no_results">No settings match your search</string>
     <string name="island_notif_follow_dnd_title">Follow Do Not Disturb</string>

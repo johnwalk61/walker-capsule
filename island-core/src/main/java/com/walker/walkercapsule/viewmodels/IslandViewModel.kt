@@ -158,6 +158,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val islandLiveOrder = mutableStateOf(IslandSettings.ISLAND_LIVE_ORDER_RECENT)
     val isIslandNotifSkipSilent = mutableStateOf(true)
     val isIslandNotifNowPlaying = mutableStateOf(true)
+    val isIslandNotifHoldNowPlaying = mutableStateOf(true)
     val isIslandNotifShowTime = mutableStateOf(true)
     val isIslandNotifFollowDnd = mutableStateOf(true)
     val isIslandNotifFilterApps = mutableStateOf(false)
@@ -373,6 +374,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         islandLiveOrder.value = settings.getIslandLiveOrder()
         isIslandNotifSkipSilent.value = settings.isIslandNotifSkipSilentEnabled()
         isIslandNotifNowPlaying.value = settings.isIslandNotifNowPlayingEnabled()
+        isIslandNotifHoldNowPlaying.value = settings.isIslandNotifHoldNowPlayingEnabled()
         isIslandNotifShowTime.value = settings.isIslandNotifShowTimeEnabled()
         isIslandNotifFollowDnd.value = settings.isIslandNotifFollowDndEnabled()
         isIslandNotifFilterApps.value = settings.isIslandNotifFilterAppsEnabled()
@@ -1203,6 +1205,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandNotifNowPlaying(enabled: Boolean) {
         isIslandNotifNowPlaying.value = enabled
         settings.setIslandNotifNowPlayingEnabled(enabled)
+    }
+
+    fun setIslandNotifHoldNowPlaying(enabled: Boolean) {
+        isIslandNotifHoldNowPlaying.value = enabled
+        settings.setIslandNotifHoldNowPlayingEnabled(enabled)
     }
 
     fun setIslandNotifShowTime(enabled: Boolean) {

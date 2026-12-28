@@ -10,6 +10,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -76,6 +80,7 @@ fun PermissionsBottomSheet(
                 }
             }
             var shizukuBusy by remember { mutableStateOf(false) }
+            var shizukuDone by remember { mutableStateOf(false) }
             val sheetScope = rememberCoroutineScope()
 
             fun toast(res: Int) {
@@ -97,6 +102,7 @@ fun PermissionsBottomSheet(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    val showShizukuCheck = shizukuDone || (permissions.isNotEmpty() && granted.size == permissions.size)
                     Button(
                         onClick = {
                             HapticUtil.performUIHaptic(view)
@@ -105,6 +111,7 @@ fun PermissionsBottomSheet(
                                     shizukuBusy = true
                                     val result = ShizukuGrants.autoGrantSetup(context)
                                     shizukuBusy = false
+                                    if (result.isSuccess) shizukuDone = true
                                     toast(if (result.isSuccess) R.string.shizuku_setup_done else R.string.shizuku_setup_failed)
                                     refresh()
                                 }
@@ -112,7 +119,13 @@ fun PermissionsBottomSheet(
                         },
                         enabled = !shizukuBusy,
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.shizuku_grant_all)) }
+                    ) {
+                        if (showShizukuCheck) {
+                            Icon(painterResource(R.drawable.rounded_check_24), contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(stringResource(R.string.shizuku_grant_all))
+                    }
                     OutlinedButton(
                         onClick = {
                             HapticUtil.performUIHaptic(view)

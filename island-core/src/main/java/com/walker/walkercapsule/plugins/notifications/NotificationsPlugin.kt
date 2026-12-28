@@ -723,7 +723,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         // Keep a Now Playing recognition on screen while its notification
         // is active; it leaves when the notification expires or another
         // alert takes focus.
-        if (showingHere() && settings.isIslandNotifNowPlayingEnabled() && currentAlert()?.let(::isNowPlayingRecognition) == true) {
+        if (showingHere() && settings.isIslandNotifNowPlayingEnabled() && settings.isIslandNotifHoldNowPlayingEnabled() && currentAlert()?.let(::isNowPlayingRecognition) == true) {
             scheduleTimeout()
             return
         }

@@ -24,7 +24,7 @@ import com.walker.walkercapsule.ui.navigation.LinkPlace
 
 // One searchable setting: its title and the deep link that opens it
 // (place slug plus the row key registered with Modifier.link).
-private data class SettingsSearchEntry(val titleRes: Int, val place: LinkPlace, val key: String? = null) {
+private data class SettingsSearchEntry(val titleRes: Int, val place: LinkPlace, val key: String? = null, val keywords: String = "") {
     val path: List<String> get() = place.path + listOfNotNull(key)
 }
 
@@ -43,13 +43,13 @@ private val SETTINGS_SEARCH_INDEX = listOf(
     SettingsSearchEntry(R.string.island_section_interactions, LinkPlace.INTERACTIONS),
     SettingsSearchEntry(R.string.duo_title, LinkPlace.DUO),
     SettingsSearchEntry(R.string.label_settings, LinkPlace.SETTINGS),
-    SettingsSearchEntry(R.string.settings_section_permissions, LinkPlace.PERMISSIONS),
+    SettingsSearchEntry(R.string.settings_section_permissions, LinkPlace.PERMISSIONS, keywords = "grant access allow shizuku permission permissions"),
     SettingsSearchEntry(R.string.island_dynamic_hide_status_bar_title, LinkPlace.BEHAVIOR, "dynamic_hide_status_bar"),
     SettingsSearchEntry(R.string.island_hide_in_fullscreen_title, LinkPlace.BEHAVIOR, "hide_in_fullscreen"),
     SettingsSearchEntry(R.string.island_hide_in_owner_app_title, LinkPlace.BEHAVIOR, "hide_in_owner_app"),
     SettingsSearchEntry(R.string.island_hide_live_updates_title, LinkPlace.BEHAVIOR, "hide_live_updates"),
     SettingsSearchEntry(R.string.island_hide_media_in_owner_app_title, LinkPlace.BEHAVIOR, "hide_media_in_owner_app"),
-    SettingsSearchEntry(R.string.island_hide_on_shade_title, LinkPlace.BEHAVIOR, "hide_on_shade"),
+    SettingsSearchEntry(R.string.island_hide_on_shade_title, LinkPlace.BEHAVIOR, "hide_on_shade", keywords = "shade hide pull down panel notification"),
     SettingsSearchEntry(R.string.island_inline_peek_title, LinkPlace.BEHAVIOR, "inline_peek"),
     SettingsSearchEntry(R.string.island_suppress_system_heads_up_title, LinkPlace.BEHAVIOR, "suppress_system_heads_up"),
     SettingsSearchEntry(R.string.island_brief_app_search_title, LinkPlace.BRIEF, "brief_app_search"),
@@ -93,14 +93,15 @@ private val SETTINGS_SEARCH_INDEX = listOf(
     SettingsSearchEntry(R.string.island_catch_up_timeout_title, LinkPlace.NOTIFICATIONS, "catch_up_timeout"),
     SettingsSearchEntry(R.string.island_notif_expand_apps_title, LinkPlace.NOTIFICATIONS, "notif_expand_apps"),
     SettingsSearchEntry(R.string.island_notif_filter_apps_title, LinkPlace.NOTIFICATIONS, "notif_filter_apps"),
-    SettingsSearchEntry(R.string.island_notif_follow_dnd_title, LinkPlace.NOTIFICATIONS, "notif_follow_dnd"),
+    SettingsSearchEntry(R.string.island_notif_follow_dnd_title, LinkPlace.NOTIFICATIONS, "notif_follow_dnd", keywords = "do not disturb dnd focus mode"),
+    SettingsSearchEntry(R.string.island_notif_hold_now_playing_title, LinkPlace.NOTIFICATIONS, "notif_hold_now_playing", keywords = "hold pin persistent sticky stay keep screen song music"),
     SettingsSearchEntry(R.string.island_notif_hub_title, LinkPlace.NOTIFICATIONS, "notif_hub"),
-    SettingsSearchEntry(R.string.island_notif_now_playing_title, LinkPlace.NOTIFICATIONS, "notif_now_playing"),
+    SettingsSearchEntry(R.string.island_notif_now_playing_title, LinkPlace.NOTIFICATIONS, "notif_now_playing", keywords = "song songs music recognised recognized recognition np ambient google"),
     SettingsSearchEntry(R.string.island_notif_queue_title, LinkPlace.NOTIFICATIONS, "notif_queue"),
     SettingsSearchEntry(R.string.island_notif_show_title, LinkPlace.NOTIFICATIONS, "notif_show"),
-    SettingsSearchEntry(R.string.island_notif_show_time_title, LinkPlace.NOTIFICATIONS, "notif_show_time"),
+    SettingsSearchEntry(R.string.island_notif_show_time_title, LinkPlace.NOTIFICATIONS, "notif_show_time", keywords = "clock timestamp ago time"),
     SettingsSearchEntry(R.string.island_notif_skip_chat_pictures_title, LinkPlace.NOTIFICATIONS, "notif_skip_chat_pictures"),
-    SettingsSearchEntry(R.string.island_notif_skip_silent_title, LinkPlace.NOTIFICATIONS, "notif_skip_silent"),
+    SettingsSearchEntry(R.string.island_notif_skip_silent_title, LinkPlace.NOTIFICATIONS, "notif_skip_silent", keywords = "silent mute quiet sound"),
     SettingsSearchEntry(R.string.island_otp_enabled_title, LinkPlace.NOTIFICATIONS, "otp_enabled"),
     SettingsSearchEntry(R.string.island_otp_timeout_title, LinkPlace.NOTIFICATIONS, "otp_timeout"),
     SettingsSearchEntry(R.string.island_attachments_title, LinkPlace.PLACEMENT, "attachments"),
@@ -127,7 +128,7 @@ private val SETTINGS_SEARCH_INDEX = listOf(
     SettingsSearchEntry(R.string.island_statusbar_aware_width_title, LinkPlace.PLACEMENT, "statusbar_aware_width"),
     SettingsSearchEntry(R.string.island_statusbar_ignore_notifications_title, LinkPlace.PLACEMENT, "statusbar_ignore_notifications"),
     SettingsSearchEntry(R.string.island_brief_title, LinkPlace.PLUGINS, "brief"),
-    SettingsSearchEntry(R.string.island_title, LinkPlace.PLUGINS, "enable"),
+    SettingsSearchEntry(R.string.island_title, LinkPlace.PLUGINS, "enable", keywords = "enable disable on off capsule walker start stop"),
     SettingsSearchEntry(R.string.island_secondary_bubble_title, LinkPlace.SECONDARY_BUBBLES, "secondary_bubble"),
     SettingsSearchEntry(R.string.island_secondary_bubbles_count_title, LinkPlace.SECONDARY_BUBBLES, "secondary_bubbles_count"),
     SettingsSearchEntry(R.string.label_ui_design, LinkPlace.SETTINGS, "app_color"),
@@ -137,7 +138,7 @@ private val SETTINGS_SEARCH_INDEX = listOf(
     SettingsSearchEntry(R.string.duo_title, LinkPlace.SETTINGS, "language"),
     SettingsSearchEntry(R.string.label_marquee_speed, LinkPlace.SETTINGS, "marquee_speed"),
     SettingsSearchEntry(R.string.label_motion_blur_amount, LinkPlace.SETTINGS, "motion_blur_amount"),
-    SettingsSearchEntry(R.string.settings_section_permissions, LinkPlace.SETTINGS, "permissions"),
+    SettingsSearchEntry(R.string.settings_section_permissions, LinkPlace.SETTINGS, "permissions", keywords = "grant access allow shizuku permission"),
     SettingsSearchEntry(R.string.btn_reset_onboarding, LinkPlace.SETTINGS, "reset_onboarding"),
     SettingsSearchEntry(R.string.label_ui_design, LinkPlace.SETTINGS, "ui_design"),
     SettingsSearchEntry(R.string.island_animation_speed_title, LinkPlace.VISUALS, "animation_speed"),
@@ -178,7 +179,7 @@ fun SettingsSearchField(onOpenLink: (List<String>) -> Unit) {
         )
         if (query.isNotBlank()) {
             val matches = SETTINGS_SEARCH_INDEX.filter { entry ->
-                stringResource(entry.titleRes).contains(query, ignoreCase = true)
+                stringResource(entry.titleRes).contains(query, ignoreCase = true) || entry.keywords.contains(query, ignoreCase = true)
             }.take(15)
             RoundedCardContainer {
                 if (matches.isEmpty()) {
