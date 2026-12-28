@@ -5,6 +5,7 @@ import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -69,9 +70,9 @@ fun MarqueeText(
         val textWidth = remember(text, resolved) { measurer.measure(text, resolved, maxLines = 1, softWrap = false).size.width }
         val overflows = constraints.hasBoundedWidth && textWidth > constraints.maxWidth
         if (!overflows) {
-            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
+            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
         } else if (islandStill()) {
-            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+            Text(text, style = resolved.copy(textAlign = textAlign), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
         } else {
             val velocity = MARQUEE_VELOCITY_DP_PER_S * MarqueeSpeed.multiplier
             if (reportProgress) {
@@ -90,6 +91,7 @@ fun MarqueeText(
                 softWrap = false,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(bottom = 6.dp)
                     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithContent {
                         drawContent()
