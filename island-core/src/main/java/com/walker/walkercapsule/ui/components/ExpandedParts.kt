@@ -112,7 +112,10 @@ fun IslandExpandedScope.CameraRow(
             }
         }
         if (!title.isNullOrBlank()) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
+            Box(
+                Modifier.fillMaxWidth().height(44.dp).padding(horizontal = horizontalPadding),
+                contentAlignment = Alignment.CenterStart,
+            ) {
                 Text(
                     text = title,
                     style = IslandTextStyles.title.copy(fontSize = 17.sp, lineHeight = 23.8.sp),

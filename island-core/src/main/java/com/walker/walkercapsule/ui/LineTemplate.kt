@@ -245,7 +245,7 @@ private fun flexFont(weight: Int) = Font(
 private val IslandFlexFontFamily = FontFamily(flexFont(400), flexFont(500), flexFont(600), flexFont(700))
 
 val IslandFontFamily: FontFamily
-    get() = if (com.walker.walkercapsule.ui.theme.SystemFontState.enabled) FontFamily.Default else IslandFlexFontFamily
+    get() = FontFamily.Default // Flex variable-font metrics clip descenders at large scales
 
 val LocalIslandTextColor = compositionLocalOf<Color?> { null }
 
