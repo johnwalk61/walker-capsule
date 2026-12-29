@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_service_description">Shows Island over the status bar, and hides or moves it when the open app, a fullscreen app or the notification shade needs the space. Island does not collect or share what is on your screen.</string>
-    <string name="setup_accessibility_disclosure">Island uses the Accessibility Service API to draw over the status bar, and to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open. If you turn on fitting around status bar icons, it also reads the status bar to find where its icons and clock are.\n\nIt can open the notification shade when you use an island control for it, and lock the screen or take a screenshot if you assign that to a gesture. It does not read what you type or tap. This stays on your device. Nothing is collected or shared.</string>
+    <string name="accessibility_service_description">Shows Capsule over the status bar, and hides or moves it when the open app, a fullscreen app or the notification shade needs the space. Capsule does not collect or share what is on your screen.</string>
+    <string name="setup_accessibility_disclosure">Capsule uses the Accessibility Service API to draw over the status bar, and to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open. If you turn on fitting around status bar icons, it also reads the status bar to find where its icons and clock are.\n\nIt can open the notification shade when you use an capsule control for it, and lock the screen or take a screenshot if you assign that to a gesture. It does not read what you type or tap. This stays on your device. Nothing is collected or shared.</string>
     <string name="setup_notification_access_title">Notification access</string>
-    <string name="setup_notification_disclosure">Island reads your notifications to show messages, one-time codes, calls, timers, navigation and the music that is playing. It runs the buttons you tap on them, and it can dismiss or snooze notifications when you or your settings ask it to.\n\nThis stays on your device. Nothing is collected or shared.</string>
-    <string name="setup_welcome_title">Welcome to Island</string>
+    <string name="setup_notification_disclosure">Capsule reads your notifications to show messages, one-time codes, calls, timers, navigation and the music that is playing. It runs the buttons you tap on them, and it can dismiss or snooze notifications when you or your settings ask it to.\n\nThis stays on your device. Nothing is collected or shared.</string>
+    <string name="setup_welcome_title">Welcome to Capsule</string>
     <string name="setup_welcome_text">Turn that boring camera hole in your phone into something useful, something essential.</string>
-    <string name="setup_calendar_reason">Lets Island show your upcoming events.</string>
-    <string name="setup_bluetooth_reason">Lets Island show connected devices and their battery levels.</string>
-    <string name="setup_local_network_reason">Lets Island show the status of a Starlink dish on your network.</string>
-    <string name="setup_brightness_reason">Lets you change the brightness by sliding on the island.</string>
-    <string name="setup_dnd_reason">Lets you switch between sound, vibrate and silent from the island.</string>
+    <string name="setup_calendar_reason">Lets Capsule show your upcoming events.</string>
+    <string name="setup_bluetooth_reason">Lets Capsule show connected devices and their battery levels.</string>
+    <string name="setup_local_network_reason">Lets Capsule show the status of a Starlink dish on your network.</string>
+    <string name="setup_brightness_reason">Lets you change the brightness by sliding on the capsule.</string>
+    <string name="setup_dnd_reason">Lets you switch between sound, vibrate and silent from the capsule.</string>
     <string name="setup_privacy_policy">Privacy policy</string>
     <string name="setup_preview_title">Alex</string>
     <string name="setup_preview_text">Want to grab lunch today?</string>
@@ -68,9 +68,9 @@
     <string name="island_show_glow_title">展開時にアクセントグロー</string>
     <string name="island_glow_intensity_title">グロー強度</string>
     <string name="island_glow_size_title">グローの大きさ</string>
-    <string name="island_expanded_dark_theme_warning">Expanded dark theme is on. If the island text or colors look wrong, filter Essentials out of it in Display settings.</string>
+    <string name="island_expanded_dark_theme_warning">Expanded dark theme is on. If the capsule text or colors look wrong, filter Essentials out of it in Display settings.</string>
     <string name="island_expanded_dark_theme_action">Open display settings</string>
-    <string name="island_prefer_still_title">静止画の Island を優先</string>
+    <string name="island_prefer_still_title">静止画の Capsule を優先</string>
     <string name="island_prefer_still_info">数秒間操作がないとアイランドのアニメーションが停止し、ディスプレイのリフレッシュレートを下げてバッテリーを節約します。メディアビジュアライザー、秒単位のカウンター、その他のループアニメーションは、アイランドを再度操作するまで一時停止します。</string>
     <string name="island_catch_up_title">追いつく</string>
     <string name="island_catch_up_desc">最後の通知をアイランドに長時間表示する</string>
@@ -86,7 +86,7 @@
     <string name="island_section_behavior">動作</string>
     <string name="island_section_interactions">インタラクション</string>
     <string name="island_section_gestures">ジェスチャー</string>
-    <string name="island_section_expanded">展開時の Island</string>
+    <string name="island_section_expanded">展開時の Capsule</string>
     <string name="island_section_landscape">横画面</string>
     <string name="island_section_experimental">実験的機能</string>
     <string name="island_call_options_title">通話</string>
@@ -107,7 +107,7 @@
     <string name="island_preview_stage_title">表示をプレビュー</string>
     <string name="island_camera_position_title">カメラの位置</string>
     <string name="island_expanded_scale_title">展開時の大きさ</string>
-    <string name="island_expanded_scale_desc">展開したときのIslandの大きさを変える</string>
+    <string name="island_expanded_scale_desc">展開したときのCapsuleの大きさを変える</string>
     <string name="island_carousel_scale_title">Carousel scale</string>
     <string name="island_font_scale_title">フォントの大きさ</string>
     <string name="island_expanded_bottom_padding_title">展開時の下部のパディング</string>
@@ -157,7 +157,7 @@
     <string name="island_keep_on_landscape_title">横向きでも表示</string>
     <string name="island_landscape_top_spacing_title">横向き時の上部のスペース</string>
     <string name="island_bond_edge_title">非アクティブ時にノッチでボンディング</string>
-    <string name="island_bond_scale_title">結合したIslandの大きさ</string>
+    <string name="island_bond_scale_title">結合したCapsuleの大きさ</string>
     <string name="island_always_bond_title">縦向きのノッチ</string>
     <string name="island_bond_keep_gap_title">Keep camera gap</string>
     <string name="island_max_items_title">表示する最大アイテム数</string>
@@ -166,7 +166,7 @@
     <string name="island_signal_show_mode_title">ネットワークモードを表示する</string>
     <string name="island_signal_low_only_title">電波強度が低い場合に表示する</string>
     <string name="island_always_gestures_title">常にジェスチャーができるようにする</string>
-    <string name="island_always_gestures_desc">Islandが非表示の状態でもジェスチャーができるようにします</string>
+    <string name="island_always_gestures_desc">Capsuleが非表示の状態でもジェスチャーができるようにします</string>
     <string name="island_calendar_compact_time_title">時間をコンパクトに表示</string>
     <string name="island_calendar_hide_now_title">「現在」を非表示</string>
     <string name="island_themed_app_icons_title">テーマ付きアプリのアイコンを使用</string>
@@ -188,7 +188,7 @@
     <string name="island_media_bubble_title">バブルに表示</string>
     <string name="island_media_bubble_fill_art_title">アルバムアートで塗りつぶす</string>
     <string name="island_media_keep_expanded_title">展開したままにする</string>
-    <string name="island_transparency_title">Island の透明度</string>
+    <string name="island_transparency_title">Capsule の透明度</string>
     <string name="island_transparency_intensity_title">透明度の強度</string>
     <string name="btn_export_config">設定をエクスポート</string>
     <string name="btn_import_config">設定をインポート</string>
@@ -200,7 +200,7 @@
     <string name="island_auto_align_camera">カメラと自動で位置合わせ</string>
     <string name="island_expanded_offset_y_title">展開時の垂直オフセット</string>
     <string name="island_animation_speed_title">アニメーション速度</string>
-    <string name="island_balance_compact_title">視覚的にバランスの取れたコンパクトな Island</string>
+    <string name="island_balance_compact_title">視覚的にバランスの取れたコンパクトな Capsule</string>
     <string name="island_balance_split_unavailable">Unavailable while secondary bubbles are split</string>
     <string name="island_progressive_blur_title">プログレッシブぼかしアニメーション</string>
     <string name="island_section_icon_color">アイコンの色</string>
@@ -223,7 +223,7 @@
     <string name="island_summary_issues">Issue: %d</string>
     <string name="island_summary_reviews">レビュー: %d</string>
     <string name="island_summary_mentions">メンション: %d</string>
-    <string name="island_notif_hub_desc">ステータスバーの通知アイコンを Island のアイコンに置き換える</string>
+    <string name="island_notif_hub_desc">ステータスバーの通知アイコンを Capsule のアイコンに置き換える</string>
     <string name="island_notif_section_heads_up">ヘッドアップ</string>
     <string name="island_notif_condensed_info_title">ピークスタイル</string>
     <string name="island_notif_peek_style_full">ワイド</string>
@@ -239,7 +239,7 @@
     <string name="island_notif_skip_silent_desc">音なしで届く通知を無視します</string>
     <string name="island_notif_follow_dnd_title">マナーモードに従う</string>
     <string name="island_notif_follow_dnd_desc">おやすみモードがオンになっている通知を非表示にする</string>
-    <string name="island_notif_section_in_island">Island の中</string>
+    <string name="island_notif_section_in_island">Capsule の中</string>
     <string name="island_notif_queue_desc">通知プレビューをずらして表示</string>
     <string name="island_pulse_shadow_spread_title">スプレッド</string>
     <string name="island_pulse_shadow_offset_y_title">垂直オフセット</string>
@@ -253,7 +253,7 @@
     <string name="island_notif_section_lock_screen">ロック画面</string>
     <string name="island_navigation_options_title">ナビゲーション</string>
     <string name="island_navigation_on_new_title">新しい説明</string>
-    <string name="island_navigation_on_new_desc">次の方向が表示されたときに Island が行うこと</string>
+    <string name="island_navigation_on_new_desc">次の方向が表示されたときに Capsule が行うこと</string>
     <string name="island_navigation_expand_title">曲がる前に展開</string>
     <string name="island_navigation_peek_after_expand_title">ピークの表示は維持する</string>
     <string name="island_navigation_hide_while_driving_title">運転中は非表示</string>
@@ -298,7 +298,7 @@
     <string name="island_gesture_hints_title">ジェスチャーヒントを表示</string>
     <string name="diy_category_calendar">カレンダー</string>
     <string name="island_show_starlink_title">Starlink</string>
-    <string name="island_starlink_compact_title">コンパクト Island に表示する</string>
+    <string name="island_starlink_compact_title">コンパクト Capsule に表示する</string>
     <string name="island_starlink_speeds_title">コンパクトモードで速度を表示する</string>
     <string name="island_starlink_speed_mode_title">速度の表示</string>
     <string name="island_starlink_speed_up">上</string>
@@ -353,7 +353,7 @@
     <string name="island_lock_mode_always">常に表示</string>
     <string name="island_lock_mode_unlocked_keyguard">ロック画面でロック解除時</string>
     <string name="island_device_state_unlocked">ロック解除</string>
-    <string name="island_dismissible_title">Dismissible island</string>
+    <string name="island_dismissible_title">Dismissible capsule</string>
     <string name="duo_outline_color_auto">Auto</string>
     <string name="duo_outline_color_dark">ダーク</string>
     <string name="duo_outline_color_light">ライト</string>
@@ -375,7 +375,7 @@
     <string name="island_live_order_title">Ordering</string>
     <string name="island_live_order_recent">Recent</string>
     <string name="island_live_order_priority">Priority</string>
-    <string name="island_shadow_title">Island shadow</string>
+    <string name="island_shadow_title">Capsule shadow</string>
     <string name="island_shadow_blur_title">Blur</string>
     <string name="island_shadow_spread_title">Spread</string>
     <string name="island_shadow_offset_y_title">Vertical offset</string>
@@ -411,17 +411,17 @@
     <string name="island_backdrop_blur_incompatible_chip">デバイスは互換性がないと報告しています</string>
     <string name="island_backdrop_blur_radius_title">ぼかす量</string>
     <string name="island_backdrop_blur_title">バックドロップぼかし</string>
-    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the capsule needs for backdrop blur, so it can\'t be enabled here.</string>
     <string name="island_backdrop_blur_unavailable_disabled">現在、システムでウィンドウのぼかしがオフになっています。これは通常、バッテリーセーバーがオンの場合、開発者向けオプションで「ウィンドウのぼかしを無効にする」が有効になっている場合、またはデバイスがサポートしていない場合に発生します。ウィンドウのぼかしが再びオンになると、このオプションは自動的にロック解除されます。</string>
-    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the capsule.</string>
     <string name="island_blur_check_api">システムのぼかし機能が利用可能</string>
     <string name="island_blur_check_layer">アイランドのぼかしレイヤーが描画されている</string>
     <string name="island_blur_check_os">Android 12 以降</string>
     <string name="island_blur_check_power">バッテリーセーバーがオフ</string>
     <string name="island_blur_check_window">システムのウィンドウぼかしがオン</string>
     <string name="island_section_statusbar">ステータスバー</string>
-    <string name="island_hide_live_updates_title">Island が表示されている間は、ライブアップデートを非表示</string>
-    <string name="island_hide_icons_title">Island がある場合、ステータスバーのアイコンを非表示</string>
+    <string name="island_hide_live_updates_title">Capsule が表示されている間は、ライブアップデートを非表示</string>
+    <string name="island_hide_icons_title">Capsule がある場合、ステータスバーのアイコンを非表示</string>
     <string name="island_hide_icon_system">System icons</string>
     <string name="island_hide_icon_notifications">Notification icons</string>
     <string name="island_hide_icon_clock">Clock</string>
@@ -432,16 +432,16 @@
     <string name="island_attachments_info">接続されたアプリが、展開されたアイランドの下に添付された図形内に、メディアプレーヤーの下に同期された歌詞などの追加コンテンツを表示できるようにします。すべてのアプリの添付ファイルを非表示にするには、これをオフにします。また、アイランドオプションで個々のアプリの添付ファイルをオフにすることもできます。</string>
     <string name="island_attachments_title">アプリのアタッチメントを許可</string>
     <string name="island_provider_attachments_title">アタッチメントを許可</string>
-    <string name="island_provider_cap_open">Open %1$s from the island</string>
-    <string name="island_provider_cap_show">Show %1$s on the island</string>
+    <string name="island_provider_cap_open">Open %1$s from the capsule</string>
+    <string name="island_provider_cap_show">Show %1$s on the capsule</string>
     <string name="island_provider_cap_views">Display its own views there</string>
     <string name="island_provider_chip_title">Show as a chip</string>
     <string name="island_provider_deny">Deny</string>
     <string name="island_provider_detail_key">Signing key</string>
     <string name="island_provider_pair_failed">Couldn\'t connect to the app</string>
-    <string name="island_provider_pair_refused">This app doesn\'t trust this version of Island</string>
-    <string name="island_provider_pair_subtitle">%1$s wants to show its content on your island.</string>
-    <string name="island_provider_pair_title">Allow %1$s on the island?</string>
+    <string name="island_provider_pair_refused">This app doesn\'t trust this version of Capsule</string>
+    <string name="island_provider_pair_subtitle">%1$s wants to show its content on your capsule.</string>
+    <string name="island_provider_pair_title">Allow %1$s on the capsule?</string>
     <string name="island_providers_new">新着</string>
     <string name="island_providers_title">Capsule apps</string>
     <string name="island_section_attachments">アタッチメント</string>
@@ -491,7 +491,7 @@
     <string name="duo_camera_offset_x_title">水平位置</string>
     <string name="duo_camera_offset_y_title">垂直位置</string>
     <string name="duo_camera_size_title">カメラサイズ</string>
-    <string name="duo_combine_with_island">DuoとIslandを統合する</string>
+    <string name="duo_combine_with_island">DuoとCapsuleを統合する</string>
     <string name="duo_differentiate_wifi_title">Wi-Fiを区別する</string>
     <string name="duo_dot_size_title">ステータスドットのサイズ</string>
     <string name="duo_enable_title">Duoを有効にする</string>
@@ -499,7 +499,7 @@
     <string name="duo_island_combine_mode_dynamic">Dynamic</string>
     <string name="duo_island_combine_mode_single">Single</string>
     <string name="duo_island_combine_mode_title">Combined mode</string>
-    <string name="duo_match_island_colors_title">Island の色と一致させる</string>
+    <string name="duo_match_island_colors_title">Capsule の色と一致させる</string>
     <string name="duo_match_outline_colors_title">アウトラインに色を合わせる</string>
     <string name="duo_material_you_title">Material You の色を使用する</string>
     <string name="duo_network_options_title">ネットワークのオプション</string>
@@ -518,7 +518,7 @@
     <string name="duo_show_networks_title">Networks</string>
     <string name="duo_show_progress_title">進捗通知</string>
     <string name="duo_show_time_title">時刻</string>
-    <string name="duo_show_when_island_dismissed_title">Show when island dismissed</string>
+    <string name="duo_show_when_island_dismissed_title">Show when capsule dismissed</string>
     <string name="duo_tap_for_brief_title">タップでブリーフ</string>
     <string name="duo_time_options_title">時刻のオプション</string>
     <string name="duo_title">Duo</string>
@@ -532,7 +532,7 @@
     <string name="config_gallery_browse">Browse the Gallery</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="action_copy_link">リンクをコピー</string>
-    <string name="link_unsupported">This link isn\'t supported by this version of Island</string>
+    <string name="link_unsupported">This link isn\'t supported by this version of Capsule</string>
     <string name="link_copied">Link copied to clipboard</string>
     <string name="island_notif_filter_mode_include">Only selected</string>
     <string name="island_notif_filter_mode_skip">Skip selected</string>

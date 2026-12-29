@@ -85,6 +85,17 @@ fun IslandNotificationHubOptionsBottomSheet(
                     },
                 )
                 IconToggleItem(
+                    iconRes = R.drawable.rounded_touch_app_24,
+                    title = stringResource(R.string.island_notif_hub_double_click_clear),
+                    description = stringResource(R.string.island_notif_hub_double_click_clear_desc),
+                    modifier = Modifier.link("notif_hub_double_click_clear"),
+                    isChecked = viewModel.isIslandNotifHubDoubleClickClear.value,
+                    onCheckedChange = {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandNotifHubDoubleClickClear(it)
+                    },
+                )
+                IconToggleItem(
                     iconRes = R.drawable.rounded_apps_24,
                     title = stringResource(R.string.island_notif_hub_group_apps),
                     modifier = Modifier.link("notif_hub_group_apps"),

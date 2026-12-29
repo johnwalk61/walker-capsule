@@ -1,6 +1,7 @@
 package com.walker.walkercapsule.ui
 
 import androidx.compose.animation.EnterTransition
+import com.walker.walkercapsule.data.IslandSettings
 import com.walker.walkercapsule.model.QueueRotation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
@@ -681,6 +682,7 @@ fun IslandStackPill(
     val selectedIndex = icons.indexOfFirst { it.key == selectedKey }
     val carouselState = rememberCarouselState(initialItem = selectedIndex.coerceAtLeast(0)) { icons.size }
     val hapticContext = LocalContext.current
+    val doubleClickClear = remember(hapticContext) { IslandSettings(hapticContext).isIslandNotifHubDoubleClickClear() }
     val programmatic = remember { booleanArrayOf(false) }
     LaunchedEffect(selectedKey, keysSignature) {
         if (selectedIndex < 0 || carouselState.currentItem == selectedIndex) return@LaunchedEffect
@@ -724,7 +726,13 @@ fun IslandStackPill(
             .background(container.copy(alpha = container.alpha * pillAlpha), CircleShape)
             .islandOutline(outlineColor?.let { it.copy(alpha = it.alpha * pillAlpha) }, outlineThickness, CircleShape)
             .then(
-                if (startClear != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { startClear() }) } else Modifier,
+                if (startClear != null) Modifier.pointerInput(doubleClickClear) {
+                    if (doubleClickClear) {
+                        detectTapGestures(onDoubleTap = { startClear() }, onLongPress = { startClear() })
+                    } else {
+                        detectTapGestures(onLongPress = { startClear() })
+                    }
+                } else Modifier,
             )
             .animateContentSize(IslandMotion.compactSize),
     ) {
@@ -795,11 +803,19 @@ fun IslandStackPill(
                     .background(Color.White.copy(alpha = 0.08f))
                     .then(
                         if (interactive && icon.onSelect != null) {
-                            Modifier.pointerInput(icon.key) {
-                                detectTapGestures(
-                                    onLongPress = startClear?.let { start -> { _ -> start() } },
-                                    onTap = { IslandHaptics.button(hapticContext); onInteraction(); icon.onSelect.invoke() },
-                                )
+                            Modifier.pointerInput(icon.key, doubleClickClear) {
+                                if (doubleClickClear) {
+                                    detectTapGestures(
+                                        onDoubleTap = { startClear?.invoke() },
+                                        onLongPress = { startClear?.invoke() },
+                                        onTap = { IslandHaptics.button(hapticContext); onInteraction(); icon.onSelect.invoke() },
+                                    )
+                                } else {
+                                    detectTapGestures(
+                                        onLongPress = startClear?.let { start -> { _ -> start() } },
+                                        onTap = { IslandHaptics.button(hapticContext); onInteraction(); icon.onSelect.invoke() },
+                                    )
+                                }
                             }
                         } else {
                             Modifier

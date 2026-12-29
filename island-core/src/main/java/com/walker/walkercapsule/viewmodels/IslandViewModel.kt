@@ -168,6 +168,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandNotifHub = mutableStateOf(false)
     val islandNotifHubIcons = mutableIntStateOf(0)
     val isIslandNotifHubIncludeSilent = mutableStateOf(false)
+    val isIslandNotifHubDoubleClickClear = mutableStateOf(false)
     val isIslandNotifHubGroupByApps = mutableStateOf(false)
     val islandNotifDismissElasticity = mutableFloatStateOf(1f)
     val islandNotifPreviewLines = mutableIntStateOf(2)
@@ -386,6 +387,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         islandNotifHubIcons.intValue = settings.getIslandNotifHubIcons()
         islandNotifHubOrder.value = settings.getIslandNotifHubOrder()
         isIslandNotifHubIncludeSilent.value = settings.isIslandNotifHubIncludeSilent()
+        isIslandNotifHubDoubleClickClear.value = settings.isIslandNotifHubDoubleClickClear()
         isIslandNotifHubGroupByApps.value = settings.isIslandNotifHubGroupByApps()
         islandNotifDismissElasticity.floatValue = settings.getIslandNotifDismissElasticity()
         islandNotifPreviewLines.intValue = settings.getIslandNotifPreviewLines()
@@ -1119,6 +1121,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandNotifHubIncludeSilent(enabled: Boolean) {
         isIslandNotifHubIncludeSilent.value = enabled
         settings.setIslandNotifHubIncludeSilent(enabled)
+    }
+
+    fun setIslandNotifHubDoubleClickClear(enabled: Boolean) {
+        isIslandNotifHubDoubleClickClear.value = enabled
+        settings.setIslandNotifHubDoubleClickClear(enabled)
     }
 
     fun setIslandNotifHubOverflow(value: QueueOverflow) {

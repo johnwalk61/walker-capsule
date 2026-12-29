@@ -97,6 +97,7 @@ private val SETTINGS_SEARCH_INDEX = listOf(
     SettingsSearchEntry(R.string.island_notif_follow_dnd_title, LinkPlace.NOTIFICATIONS, "notif_follow_dnd", keywords = "do not disturb dnd focus mode"),
     SettingsSearchEntry(R.string.island_notif_hold_now_playing_title, LinkPlace.NOTIFICATIONS, "notif_hold_now_playing", keywords = "hold pin persistent sticky stay keep screen song music"),
     SettingsSearchEntry(R.string.island_notif_hub_title, LinkPlace.NOTIFICATIONS, "notif_hub"),
+    SettingsSearchEntry(R.string.island_notif_hub_double_click_clear, LinkPlace.NOTIFICATIONS, "notif_hub_double_click_clear", keywords = "double click tap clear all hub dismiss"),
     SettingsSearchEntry(R.string.island_notif_now_playing_title, LinkPlace.NOTIFICATIONS, "notif_now_playing", keywords = "song songs music recognised recognized recognition np ambient google"),
     SettingsSearchEntry(R.string.island_notif_queue_title, LinkPlace.NOTIFICATIONS, "notif_queue"),
     SettingsSearchEntry(R.string.island_notif_show_title, LinkPlace.NOTIFICATIONS, "notif_show"),

@@ -451,6 +451,7 @@ class IslandSettings(
         const val KEY_ISLAND_NOTIF_HUB_ORDER = "island_notif_hub_order"
         const val KEY_ISLAND_NOTIF_HUB_OVERFLOW = "island_notif_hub_overflow"
         const val KEY_ISLAND_NOTIF_HUB_SILENT = "island_notif_hub_silent"
+        const val KEY_ISLAND_NOTIF_HUB_DOUBLE_CLICK_CLEAR = "island_notif_hub_double_click_clear"
         const val KEY_ISLAND_NOTIF_HUB_GROUP = "island_notif_hub_group"
         const val KEY_ISLAND_NOTIF_SUMMARIES = "island_notif_summaries"
         const val KEY_ISLAND_NOTIF_TAP_TO_EXPAND = "island_notif_tap_to_expand"
@@ -1557,6 +1558,8 @@ class IslandSettings(
 
     fun isIslandNotifHubIncludeSilent(): Boolean = getBoolean(KEY_ISLAND_NOTIF_HUB_SILENT, false)
     fun setIslandNotifHubIncludeSilent(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB_SILENT, enabled)
+    fun isIslandNotifHubDoubleClickClear(): Boolean = getBoolean(KEY_ISLAND_NOTIF_HUB_DOUBLE_CLICK_CLEAR, false)
+    fun setIslandNotifHubDoubleClickClear(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB_DOUBLE_CLICK_CLEAR, enabled)
 
     fun isIslandNotifHubPreferChatPictures(): Boolean = getBoolean(KEY_ISLAND_NOTIF_HUB_CHAT_PICTURES, true)
     fun setIslandNotifHubPreferChatPictures(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB_CHAT_PICTURES, enabled)
