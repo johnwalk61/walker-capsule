@@ -14,6 +14,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import com.walker.walkercapsule.data.IslandSettings
@@ -185,13 +186,31 @@ class IslandAccessibilityService : AccessibilityService() {
                 SystemClock.elapsedRealtime() - lastUnlockAt > UNLOCK_SHADE_GRACE_MS &&
                 isShadeVisible(snapshot)
         }.getOrDefault(false)
+        val dreamVisible = runCatching { isDreamVisible(snapshot) }.getOrDefault(false)
         uiHandler.post {
             fullscreen?.let {
                 coordinator?.setFullscreen(it)
                 duo?.setFullscreen(it)
             }
             setShadeExpanded(shadeExpanded)
+            coordinator?.setDreamVisible(dreamVisible)
         }
+    }
+
+    private fun isDreamVisible(windows: List<AccessibilityWindowInfo>): Boolean {
+        if (!powerManager.isInteractive) return false
+        val metrics = resources.displayMetrics
+        val focused = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused } ?: return false
+        val bounds = Rect().also(focused::getBoundsInScreen)
+        if (bounds.width() < metrics.widthPixels * 0.95f || bounds.height() < metrics.heightPixels * 0.95f) return false
+        val title = focused.title?.toString().orEmpty()
+        if (title.contains("dream", ignoreCase = true)) return true
+        val pkg = runCatching { focused.root?.packageName?.toString() }.getOrNull() ?: return false
+        val dreamPkgs = runCatching {
+            Settings.Secure.getString(contentResolver, "screensaver_components")
+                ?.split(':')?.map { it.substringBefore('/') }?.filter { it.isNotBlank() }
+        }.getOrNull().orEmpty()
+        return pkg in dreamPkgs
     }
 
     private fun setShadeExpanded(expanded: Boolean) {

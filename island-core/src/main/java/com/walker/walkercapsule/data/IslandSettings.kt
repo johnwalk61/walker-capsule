@@ -241,6 +241,7 @@ class IslandSettings(
         const val KEY_ISLAND_HIDE_IN_OWNER_APP = "island_hide_in_owner_app"
         const val KEY_ISLAND_HIDE_MEDIA_IN_OWNER_APP = "island_hide_media_in_owner_app"
         const val KEY_ISLAND_HIDE_ON_SHADE = "island_hide_on_shade"
+        const val KEY_ISLAND_HIDE_ON_SCREENSAVER = "island_hide_on_screensaver"
         const val KEY_ISLAND_KEEP_ON_LANDSCAPE = "island_keep_on_landscape"
         const val KEY_ISLAND_KEEP_IN_FULLSCREEN = "island_keep_in_fullscreen"
         const val KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN = "island_disable_interactions_in_fullscreen"
@@ -1485,8 +1486,10 @@ class IslandSettings(
     fun setIslandLandscapeTopSpacing(value: Float) = putDisplayFloat(KEY_ISLAND_LANDSCAPE_TOP_SPACING, value)
 
     fun isIslandHideOnShadeEnabled(): Boolean = getBoolean(KEY_ISLAND_HIDE_ON_SHADE, true)
+    fun isIslandHideOnScreensaverEnabled(): Boolean = getBoolean(KEY_ISLAND_HIDE_ON_SCREENSAVER, true)
 
     fun setIslandHideOnShadeEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_HIDE_ON_SHADE, enabled)
+    fun setIslandHideOnScreensaverEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_HIDE_ON_SCREENSAVER, enabled)
 
     fun getIslandAnimationSpeed(): Float = getFloat(KEY_ISLAND_ANIMATION_SPEED, 1f)
     fun setIslandAnimationSpeed(value: Float) = putFloat(KEY_ISLAND_ANIMATION_SPEED, value)

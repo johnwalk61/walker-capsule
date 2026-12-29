@@ -1298,6 +1298,17 @@ fun IslandBehaviorSettingsUI(
             )
 
             IconToggleItem(
+                iconRes = R.drawable.rounded_bedtime_24,
+                title = stringResource(R.string.island_hide_on_screensaver_title),
+                modifier = Modifier.link("hide_on_screensaver"),
+                isChecked = viewModel.isIslandHideOnScreensaver.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandHideOnScreensaver(checked)
+                },
+            )
+
+            IconToggleItem(
                 iconRes = R.drawable.rounded_fullscreen_portrait_24,
                 title = stringResource(R.string.island_hide_in_fullscreen_title),
                 modifier = Modifier.link("hide_in_fullscreen"),

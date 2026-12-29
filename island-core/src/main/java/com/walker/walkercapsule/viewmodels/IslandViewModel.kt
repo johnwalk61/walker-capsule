@@ -74,6 +74,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandHideInOwnerApp = mutableStateOf(false)
     val isIslandHideMediaInOwnerApp = mutableStateOf(false)
     val isIslandHideOnShade = mutableStateOf(false)
+    val isIslandHideOnScreensaver = mutableStateOf(true)
     val isIslandKeepOnLandscape = mutableStateOf(false)
     val isIslandKeepInFullscreen = mutableStateOf(false)
     val isIslandDisableInteractionsInFullscreen = mutableStateOf(false)
@@ -293,6 +294,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandHideInOwnerApp.value = settings.isIslandHideInOwnerAppEnabled()
         isIslandHideMediaInOwnerApp.value = settings.isIslandHideMediaInOwnerAppEnabled()
         isIslandHideOnShade.value = settings.isIslandHideOnShadeEnabled()
+        isIslandHideOnScreensaver.value = settings.isIslandHideOnScreensaverEnabled()
         isIslandKeepOnLandscape.value = settings.isIslandKeepOnLandscapeEnabled()
         isIslandKeepInFullscreen.value = settings.isIslandKeepInFullscreenEnabled()
         isIslandDisableInteractionsInFullscreen.value = settings.isIslandDisableInteractionsInFullscreenEnabled()
@@ -1010,6 +1012,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandHideOnShade(enabled: Boolean) {
         isIslandHideOnShade.value = enabled
         settings.setIslandHideOnShadeEnabled(enabled)
+    }
+
+    fun setIslandHideOnScreensaver(enabled: Boolean) {
+        isIslandHideOnScreensaver.value = enabled
+        settings.setIslandHideOnScreensaverEnabled(enabled)
     }
 
     fun setIslandAnimationSpeed(value: Float) {

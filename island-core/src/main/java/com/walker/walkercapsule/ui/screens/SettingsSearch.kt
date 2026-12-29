@@ -50,6 +50,7 @@ private val SETTINGS_SEARCH_INDEX = listOf(
     SettingsSearchEntry(R.string.island_hide_live_updates_title, LinkPlace.BEHAVIOR, "hide_live_updates"),
     SettingsSearchEntry(R.string.island_hide_media_in_owner_app_title, LinkPlace.BEHAVIOR, "hide_media_in_owner_app"),
     SettingsSearchEntry(R.string.island_hide_on_shade_title, LinkPlace.BEHAVIOR, "hide_on_shade", keywords = "shade hide pull down panel notification"),
+    SettingsSearchEntry(R.string.island_hide_on_screensaver_title, LinkPlace.BEHAVIOR, "hide_on_screensaver", keywords = "screensaver dream idle dock clock"),
     SettingsSearchEntry(R.string.island_inline_peek_title, LinkPlace.BEHAVIOR, "inline_peek"),
     SettingsSearchEntry(R.string.island_suppress_system_heads_up_title, LinkPlace.BEHAVIOR, "suppress_system_heads_up"),
     SettingsSearchEntry(R.string.island_brief_app_search_title, LinkPlace.BRIEF, "brief_app_search"),

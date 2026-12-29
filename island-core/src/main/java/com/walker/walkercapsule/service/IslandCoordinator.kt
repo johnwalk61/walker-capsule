@@ -195,6 +195,7 @@ class IslandCoordinator(
     private var colorRevision by mutableIntStateOf(0)
     private var isFullscreenApp = false
     private var isShadeExpanded = false
+    private var isDreamVisible = false
     private var running = false
     private var foregroundPackage: String? = null
     private var textInputActive = false
@@ -221,7 +222,8 @@ class IslandCoordinator(
                 IslandSettings.ISLAND_SHOW_WHEN_SCREEN_ON -> isScreenOff
                 else -> isScreenOff || keyguardManager?.isKeyguardLocked == true
             } ||
-            (settings.isIslandHideOnShadeEnabled() && isShadeExpanded)
+            (settings.isIslandHideOnShadeEnabled() && isShadeExpanded) ||
+            (settings.isIslandHideOnScreensaverEnabled() && isDreamVisible)
 
     private val compactGestures = CompactGestureController(
         context = service,
@@ -618,6 +620,26 @@ class IslandCoordinator(
                 isShadeExpanded == expanded -> Unit
                 expanded -> applyShadeExpanded.run()
                 else -> mainHandler.postDelayed(applyShadeExpanded, SETTLE_MS)
+            }
+        }
+    }
+
+    private var pendingDreamVisible = false
+    private val applyDreamVisible = Runnable {
+        if (isDreamVisible == pendingDreamVisible) return@Runnable
+        isDreamVisible = pendingDreamVisible
+        if (running) applySuppression()
+    }
+
+    fun setDreamVisible(visible: Boolean) {
+        mainHandler.post {
+            if (pendingDreamVisible == visible) return@post
+            pendingDreamVisible = visible
+            mainHandler.removeCallbacks(applyDreamVisible)
+            when {
+                isDreamVisible == visible -> Unit
+                visible -> applyDreamVisible.run()
+                else -> mainHandler.postDelayed(applyDreamVisible, SETTLE_MS)
             }
         }
     }
