@@ -78,7 +78,7 @@
     <string name="shortcut_settings">Settings</string>
     <string name="shortcut_settings_long">Capsule settings</string>
     <string name="clear_call_log_title">Clear call log</string>
-    <string name="clear_call_log_intro">Choose what the Clear widget clears when you double-tap its call-log half. This screen only saves your choice — it deletes nothing.</string>
+    <string name="clear_call_log_intro">Choose what the Clear widget clears when you double-tap its call-log half. Tap to select one or more options. This screen only saves your choices — it deletes nothing.</string>
     <string name="clear_call_log_widget_default">Widget default</string>
     <string name="clear_call_log_saved">Saved — the widget will use this</string>
     <string name="choice_all_label">clear all call log entries</string>

@@ -140,8 +140,10 @@ class ClearNotificationsAction : ActionCallback {
 class ClearCallLogAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val prefs = context.getSharedPreferences("clear_widget", Context.MODE_PRIVATE)
-        val choice = prefs.getString("calllog_choice", null)
-        if (choice.isNullOrBlank()) {
+        val choices = prefs.getStringSet("calllog_choices", null)?.toSet()
+            ?: prefs.getString("calllog_choice", null)?.let { setOf(it) }
+            ?: emptySet()
+        if (choices.isEmpty()) {
             val intent = Intent(context, com.walker.walkercapsule.ClearCallLogActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching {
@@ -160,16 +162,24 @@ class ClearCallLogAction : ActionCallback {
             }
             return
         }
-        val label = withContext(Dispatchers.IO) {
-            runCatching { com.walker.walkercapsule.labelForChoice(context, choice) }.getOrNull()
+        val labels = withContext(Dispatchers.IO) {
+            choices.mapNotNull { choice ->
+                runCatching { com.walker.walkercapsule.labelForChoice(context, choice) }.getOrNull()
+                    ?.let { choice to it }
+            }
         }
-        if (label == null) {
-            prefs.edit().remove("calllog_choice").apply()
+        if (labels.isEmpty()) {
+            prefs.edit().remove("calllog_choices").remove("calllog_choice").apply()
             withContext(Dispatchers.Main) {
                 Toast.makeText(context, R.string.widget_choice_missing, Toast.LENGTH_SHORT).show()
             }
             return
         }
+        val validChoices = labels.map { it.first }.toSet()
+        if (validChoices != choices) {
+            prefs.edit().putStringSet("calllog_choices", validChoices).remove("calllog_choice").apply()
+        }
+        val label = labels.joinToString(", ") { it.second }
         val now = System.currentTimeMillis()
         val last = prefs.getLong("calllog_arm_ms", 0)
         if (now - last > 3000) {
@@ -185,8 +195,10 @@ class ClearCallLogAction : ActionCallback {
         }
         prefs.edit().putLong("calllog_arm_ms", 0).apply()
         val result = withContext(Dispatchers.IO) {
-            val ids = runCatching { com.walker.walkercapsule.idsForChoice(context, choice) }.getOrNull()
-            if (ids.isNullOrEmpty()) {
+            val ids = validChoices.flatMap { choice ->
+                runCatching { com.walker.walkercapsule.idsForChoice(context, choice) }.getOrNull().orEmpty()
+            }.distinct()
+            if (ids.isEmpty()) {
                 0 to ids
             } else {
                 runCatching { com.walker.walkercapsule.deleteCallIds(context, ids) }.getOrDefault(-1) to ids

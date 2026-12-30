@@ -73,7 +73,13 @@ private fun ClearCallLogScreen(refresh: Int) {
     val prefs = remember {
         context.getSharedPreferences("clear_widget", Context.MODE_PRIVATE)
     }
-    var choice by remember { mutableStateOf(prefs.getString("calllog_choice", null)) }
+    var choices by remember {
+        mutableStateOf(
+            prefs.getStringSet("calllog_choices", null)?.toSet()
+                ?: prefs.getString("calllog_choice", null)?.let { setOf(it) }
+                ?: emptySet()
+        )
+    }
     var loading by remember { mutableStateOf(true) }
     var canRead by remember { mutableStateOf(false) }
     var canWrite by remember { mutableStateOf(false) }
@@ -104,9 +110,14 @@ private fun ClearCallLogScreen(refresh: Int) {
         loading = false
     }
 
-    fun pick(key: String) {
-        prefs.edit().putString("calllog_choice", key).apply()
-        choice = key
+    fun toggle(key: String) {
+        val next = when {
+            key == CHOICE_ALL && key !in choices -> setOf(CHOICE_ALL)
+            key in choices -> choices - key
+            else -> (choices - CHOICE_ALL) + key
+        }
+        prefs.edit().putStringSet("calllog_choices", next).apply()
+        choices = next
         Toast.makeText(context, savedText, Toast.LENGTH_SHORT).show()
     }
 
@@ -139,14 +150,14 @@ private fun ClearCallLogScreen(refresh: Int) {
                 ChoiceCard(
                     title = stringResource(R.string.clear_call_log_all),
                     count = allCount,
-                    selected = choice == CHOICE_ALL,
-                    onClick = { pick(CHOICE_ALL) },
+                    selected = CHOICE_ALL in choices,
+                    onClick = { toggle(CHOICE_ALL) },
                 )
                 ChoiceCard(
                     title = stringResource(R.string.clear_call_log_noname),
                     count = unnamedCount,
-                    selected = choice == CHOICE_NONAME,
-                    onClick = { pick(CHOICE_NONAME) },
+                    selected = CHOICE_NONAME in choices,
+                    onClick = { toggle(CHOICE_NONAME) },
                 )
                 Spacer(Modifier.padding(top = 4.dp))
                 Text(stringResource(R.string.clear_call_log_by_group), style = MaterialTheme.typography.titleMedium)
@@ -171,8 +182,8 @@ private fun ClearCallLogScreen(refresh: Int) {
                         ChoiceCard(
                             title = group.title,
                             count = group.ids.size,
-                            selected = choice == key,
-                            onClick = { pick(key) },
+                            selected = key in choices,
+                            onClick = { toggle(key) },
                         )
                     }
                 }
