@@ -10,7 +10,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.GlanceModifier
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
@@ -29,6 +32,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -75,9 +79,11 @@ private fun ClearWidgetRoot() {
                 .clickable(actionRunCallback<ClearNotificationsAction>()),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = "Clear notifications",
-                style = TextStyle(color = ColorProvider(Color.White), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+            Image(
+                provider = ImageProvider(R.drawable.rounded_notifications_off_24),
+                contentDescription = "Clear notifications",
+                colorFilter = ColorFilter.tint(ColorProvider(Color.White)),
+                modifier = GlanceModifier.size(36.dp),
             )
         }
         Spacer(GlanceModifier.height(8.dp))
@@ -90,9 +96,11 @@ private fun ClearWidgetRoot() {
                 .clickable(actionRunCallback<ClearCallLogAction>()),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = "Clear call log",
-                style = TextStyle(color = ColorProvider(Color.White), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+            Image(
+                provider = ImageProvider(R.drawable.rounded_call_end_24),
+                contentDescription = "Clear call log",
+                colorFilter = ColorFilter.tint(ColorProvider(Color.White)),
+                modifier = GlanceModifier.size(36.dp),
             )
         }
     }
