@@ -86,10 +86,34 @@ class HotspotPlugin : BaseIslandPlugin() {
 
     private fun readInitialState() {
         val c = ctx ?: return
-        if (enabled || !SystemBridge.current.connected) return
+        if (enabled) return
         c.scope.launch {
-            if (withContext(Dispatchers.IO) { SystemBridge.current.isHotspotEnabled() }) setEnabled(true)
+            // Local detection first (Capsule has no Essentials bridge, so
+            // SystemBridge.current is always NoBridge there); the bridge
+            // remains as a fallback for usage-capable hosts.
+            val appContext = context.applicationContext
+            val on = withContext(Dispatchers.IO) {
+                localHotspotEnabled(appContext) || SystemBridge.current.isHotspotEnabled()
+            }
+            android.util.Log.i("HotspotPlugin", "initial hotspot state=$on")
+            if (on) setEnabled(true)
         }
+    }
+
+    // Hidden WifiManager AP APIs via reflection (no public equivalent);
+    // on builds that block them this returns false and only AP-state
+    // broadcasts drive the item.
+    private fun localHotspotEnabled(context: android.content.Context): Boolean {
+        val wifi = context.getSystemService(android.net.wifi.WifiManager::class.java) ?: return false
+        runCatching {
+            val m = wifi.javaClass.getMethod("isWifiApEnabled")
+            return m.invoke(wifi) as? Boolean == true
+        }
+        runCatching {
+            val m = wifi.javaClass.getMethod("getWifiApState")
+            return (m.invoke(wifi) as? Int) == AP_STATE_ENABLED
+        }
+        return false
     }
 
     private fun setEnabled(on: Boolean) {
@@ -101,7 +125,7 @@ class HotspotPlugin : BaseIslandPlugin() {
 
     private fun syncPolling() {
         val c = ctx ?: return
-        if (!enabled || !settings.isIslandShowHotspotEnabled() || !SystemBridge.current.connected) {
+        if (!enabled || !settings.isIslandShowHotspotEnabled()) {
             pollJob?.cancel()
             pollJob = null
             bytes = null

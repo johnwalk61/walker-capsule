@@ -2,6 +2,8 @@ package com.walker.walkercapsule
 
 import android.app.Application
 import com.walker.walkercapsule.app.BuildConfig
+import com.walker.walkercapsule.bridge.LocalBridge
+import com.walker.walkercapsule.bridge.SystemBridge
 import com.walker.walkercapsule.link.AppProcess
 import com.walker.walkercapsule.link.IslandLink
 import com.walker.walkercapsule.link.IslandLinkProvider
@@ -28,6 +30,8 @@ class IslandApp : Application() {
             islandTile = IslandTileService::class.java,
             duoTile = DuoTileService::class.java,
         )
+        LocalBridge.init(this)
+        SystemBridge.current = LocalBridge
         ShizukuGrants.ensureListener(this)
         StatusBarManager.registerShizukuListeners()
         StatusBarManager.forceClear()
