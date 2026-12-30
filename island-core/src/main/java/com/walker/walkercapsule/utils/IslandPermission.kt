@@ -47,6 +47,12 @@ enum class IslandPermission(
     ),
     WRITE_SETTINGS(R.string.perm_write_settings_title, R.string.setup_brightness_reason, R.drawable.rounded_brightness_6_24),
     DO_NOT_DISTURB(R.string.perm_notif_policy_title, R.string.setup_dnd_reason, R.drawable.rounded_do_not_disturb_on_24),
+    CALL_LOG(
+        R.string.perm_call_log_title,
+        R.string.setup_call_log_reason,
+        R.drawable.rounded_call_24,
+        Manifest.permission.WRITE_CALL_LOG,
+    ),
     ;
 
     val isNeeded: Boolean get() = Build.VERSION.SDK_INT >= runtimeSince

@@ -112,6 +112,17 @@ open class IslandNotificationListener : NotificationListenerService() {
         @Volatile
         var instance: IslandNotificationListener? = null
 
+        /** Cancels every active notification (used by the Clear widget). */
+        fun cancelAllActiveNotifications(): Int {
+            val listener = instance ?: return 0
+            val actives = runCatching { listener.activeNotifications }.getOrNull() ?: return 0
+            var count = 0
+            actives.forEach { sbn ->
+                runCatching { listener.cancelNotification(sbn.key); count++ }
+            }
+            return count
+        }
+
         private val _connections = MutableStateFlow(0)
         val connections: StateFlow<Int> = _connections.asStateFlow()
 

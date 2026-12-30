@@ -65,6 +65,12 @@
     <string name="action_get_started">Get Started</string>
     <string name="settings_section_permissions">Permissions</string>
     <string name="perm_calendar_title">Calendar</string>
+    <string name="perm_call_log_title">Call log</string>
+    <string name="setup_call_log_reason">Lets the Clear widget wipe your call log when you ask it to.</string>
+    <string name="clear_widget_label">Clear</string>
+    <string name="clear_widget_description">Tap to clear notifications; tap the call log button twice to wipe it</string>
+    <string name="clear_widget_notifications">Clear notifications</string>
+    <string name="clear_widget_call_log">Clear call log</string>
     <string name="perm_local_network_title">Local network access</string>
     <string name="island_auto_align_camera">Auto align with camera</string>
     <string name="island_auto_align_toast">Might not always be accurate</string>
