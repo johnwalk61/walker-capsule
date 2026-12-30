@@ -86,8 +86,13 @@ fun AboutCard(onAvatarLongClick: (Offset) -> Unit, modifier: Modifier = Modifier
             text = "${stringResource(R.string.app_name)} v${IslandHost.current.versionName}",
             style = MaterialTheme.typography.headlineLarge,
         )
+        val appNameText = stringResource(R.string.app_name)
+        val tagline = remember(appNameText) {
+            val synonyms = listOf("awesome", "brilliant", "fantastic", "superb", "ace", "neat", "sweet", "stellar", "classy", "wonderful")
+            "$appNameText is really ${synonyms.random()}"
+        }
         Text(
-            text = stringResource(R.string.app_description),
+            text = tagline,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
@@ -115,7 +120,7 @@ fun AboutCard(onAvatarLongClick: (Offset) -> Unit, modifier: Modifier = Modifier
             Image(
                 painter = painterResource(R.drawable.avatar),
                 contentDescription = stringResource(R.string.content_desc_developer_avatar),
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .size(AVATAR_SIZE)
                     .graphicsLayer { rotationZ = -rotation },
@@ -143,6 +148,40 @@ fun AboutCard(onAvatarLongClick: (Offset) -> Unit, modifier: Modifier = Modifier
         ) {
             Icon(painterResource(R.drawable.brand_github), contentDescription = null, modifier = Modifier.size(20.dp))
             Text(text = REPO, style = MaterialTheme.typography.labelLarge)
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .clickable {
+                    HapticUtil.performUIHaptic(view)
+                    openUrl(context, "https://github.com/johnwalk61/walker-climate/releases")
+                }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(painterResource(R.drawable.brand_github), contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(text = "Walker Climate", style = MaterialTheme.typography.labelLarge)
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .clickable {
+                    HapticUtil.performUIHaptic(view)
+                    openUrl(context, "https://github.com/johnwalk61/frig-droid/releases")
+                }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(painterResource(R.drawable.brand_github), contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(text = "FrigDroid", style = MaterialTheme.typography.labelLarge)
         }
 
         OutlinedButton(
