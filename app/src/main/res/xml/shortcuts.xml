@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="clear_call_log"
+        android:enabled="true"
+        android:icon="@drawable/rounded_call_end_24"
+        android:shortcutShortLabel="@string/shortcut_clear_call_log"
+        android:shortcutLongLabel="@string/shortcut_clear_call_log_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.walker.walkercapsule"
+            android:targetClass="com.walker.walkercapsule.ClearCallLogActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="settings"
+        android:enabled="true"
+        android:icon="@drawable/rounded_settings_24"
+        android:shortcutShortLabel="@string/shortcut_settings"
+        android:shortcutLongLabel="@string/shortcut_settings_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="island://open/settings"
+            android:targetPackage="com.walker.walkercapsule"
+            android:targetClass="com.walker.walkercapsule.MainActivity" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
+</shortcuts>

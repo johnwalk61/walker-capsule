@@ -53,6 +53,12 @@ enum class IslandPermission(
         R.drawable.rounded_call_24,
         Manifest.permission.WRITE_CALL_LOG,
     ),
+    CONTACTS(
+        R.string.perm_contacts_title,
+        R.string.setup_contacts_reason,
+        R.drawable.rounded_groups_24,
+        Manifest.permission.READ_CONTACTS,
+    ),
     ;
 
     val isNeeded: Boolean get() = Build.VERSION.SDK_INT >= runtimeSince

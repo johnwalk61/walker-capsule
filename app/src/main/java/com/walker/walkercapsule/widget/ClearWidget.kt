@@ -1,15 +1,14 @@
 package com.walker.walkercapsule.widget
 
 import android.Manifest
+import android.app.PendingIntent
 import android.content.Context
-import android.content.pm.PackageManager
-import android.provider.CallLog
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.Image
@@ -46,8 +45,9 @@ import kotlinx.coroutines.withContext
  * 2×2 utility widget (Capsule is a notification app, so the permissions
  *  fit): top tap arms, second tap within 3 s clears all notifications
  *  via the island listener; bottom tap arms, second tap within 3 s
- *  wipes the call log (needs the Call Log permission from Capsule
- *  Settings → Permissions).
+ *  executes the choice saved in the Clear-call-log chooser (all
+ *  entries / unnamed / one contact group). With no choice saved yet,
+ *  a tap opens that chooser instead.
  * Long-press isn't delivered to widgets by Android, hence split targets.
  */
 class ClearWidget : GlanceAppWidget() {
@@ -99,7 +99,7 @@ private fun ClearWidgetRoot() {
         ) {
             Image(
                 provider = ImageProvider(R.drawable.rounded_call_end_24),
-                contentDescription = "Clear call log",
+                contentDescription = "Clear call log options",
                 colorFilter = ColorFilter.tint(ColorProvider(Color.White)),
                 modifier = GlanceModifier.size(36.dp),
             )
@@ -131,32 +131,75 @@ class ClearNotificationsAction : ActionCallback {
     }
 }
 
+/**
+ * Bottom half: executes the choice saved in ClearCallLogActivity
+ * (all / unnamed / one contact group). First tap arms with a
+ * describing toast; second tap within 3 s deletes. No choice saved
+ * yet → opens the chooser. The chooser itself never deletes.
+ */
 class ClearCallLogAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALL_LOG) ==
-            PackageManager.PERMISSION_GRANTED
-        if (!granted) {
+        val prefs = context.getSharedPreferences("clear_widget", Context.MODE_PRIVATE)
+        val choice = prefs.getString("calllog_choice", null)
+        if (choice.isNullOrBlank()) {
+            val intent = Intent(context, com.walker.walkercapsule.ClearCallLogActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching {
+                PendingIntent.getActivity(
+                    context, 7102, intent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ).send()
+            }.onFailure {
+                runCatching { context.startActivity(intent) }
+            }
+            return
+        }
+        if (!com.walker.walkercapsule.hasPerm(context, Manifest.permission.WRITE_CALL_LOG)) {
             withContext(Dispatchers.Main) {
                 Toast.makeText(context, "Grant Call Log in Capsule Settings → Permissions", Toast.LENGTH_LONG).show()
             }
             return
         }
-        val prefs = context.getSharedPreferences("clear_widget", Context.MODE_PRIVATE)
+        val label = withContext(Dispatchers.IO) {
+            runCatching { com.walker.walkercapsule.labelForChoice(context, choice) }.getOrNull()
+        }
+        if (label == null) {
+            prefs.edit().remove("calllog_choice").apply()
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context, R.string.widget_choice_missing, Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
         val now = System.currentTimeMillis()
         val last = prefs.getLong("calllog_arm_ms", 0)
         if (now - last > 3000) {
             prefs.edit().putLong("calllog_arm_ms", now).apply()
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Tap again to clear the call log", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.widget_arm_format, label),
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
             return
         }
         prefs.edit().putLong("calllog_arm_ms", 0).apply()
-        val count = runCatching {
-            context.contentResolver.delete(CallLog.Calls.CONTENT_URI, null, null)
-        }.getOrDefault(0)
+        val result = withContext(Dispatchers.IO) {
+            val ids = runCatching { com.walker.walkercapsule.idsForChoice(context, choice) }.getOrNull()
+            if (ids.isNullOrEmpty()) {
+                0 to ids
+            } else {
+                runCatching { com.walker.walkercapsule.deleteCallIds(context, ids) }.getOrDefault(-1) to ids
+            }
+        }
         withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Call log cleared ($count)", Toast.LENGTH_SHORT).show()
+            val (deleted, ids) = result
+            val msg = when {
+                ids.isNullOrEmpty() -> context.getString(R.string.widget_no_entries)
+                deleted < 0 -> context.getString(R.string.widget_choice_missing)
+                else -> context.getString(R.string.clear_call_log_deleted, deleted)
+            }
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
     }
 }

@@ -282,6 +282,7 @@ object ShizukuGrants {
             "dumpsys deviceidle whitelist +$pkg",
             "pm grant $pkg android.permission.POST_NOTIFICATIONS",
             "pm grant $pkg android.permission.READ_CALENDAR",
+            "pm grant $pkg android.permission.READ_CONTACTS",
             "pm grant $pkg android.permission.READ_CALL_LOG",
             "pm grant $pkg android.permission.WRITE_CALL_LOG",
             "pm grant $pkg android.permission.BLUETOOTH_CONNECT",

@@ -1,14 +1,18 @@
 package com.walker.walkercapsule.ui.screens
 
 import com.walker.walkercapsule.ui.core.pickers.LanguagePicker
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -271,6 +276,41 @@ fun PermissionsContent(viewModel: IslandViewModel) {
                     isGranted = viewModel.has(permission),
                     onChanged = viewModel::refreshPermissions,
                 )
+            }
+        }
+        RoundedCardContainer {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        HapticUtil.performUIHaptic(view)
+                        runCatching {
+                            context.startActivity(
+                                Intent().setComponent(
+                                    ComponentName(
+                                        context.packageName,
+                                        "com.walker.walkercapsule.ClearCallLogActivity"
+                                    )
+                                )
+                            )
+                        }
+                    }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(painterResource(R.drawable.rounded_call_end_24), contentDescription = null)
+                Column {
+                    Text(
+                        stringResource(R.string.clear_call_log_open_settings),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        stringResource(R.string.clear_call_log_open_settings_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
