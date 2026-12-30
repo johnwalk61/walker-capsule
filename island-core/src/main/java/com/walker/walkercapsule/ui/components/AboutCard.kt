@@ -3,6 +3,7 @@ package com.walker.walkercapsule.ui.components
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.LinearEasing
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -33,11 +35,13 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +63,8 @@ import com.walker.walkercapsule.IslandHost
 import com.walker.walkercapsule.R
 import com.walker.walkercapsule.ui.core.sheets.LicensesBottomSheet
 import com.walker.walkercapsule.utils.HapticUtil
+import com.walker.walkercapsule.utils.UpdateCheck
+import kotlinx.coroutines.launch
 
 private const val REPO = "johnwalk61"
 
@@ -73,6 +79,11 @@ fun AboutCard(onAvatarLongClick: (Offset) -> Unit, modifier: Modifier = Modifier
     val context = LocalContext.current
     val view = LocalView.current
     var showLicenses by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var downloading by remember { mutableStateOf(false) }
+    var updateInfo by remember { mutableStateOf<UpdateCheck.Info?>(null) }
+    var showUpdate by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -195,9 +206,85 @@ fun AboutCard(onAvatarLongClick: (Offset) -> Unit, modifier: Modifier = Modifier
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.action_licenses_and_credits))
         }
+
+        OutlinedButton(
+            onClick = {
+                HapticUtil.performUIHaptic(view)
+                if (checking) return@OutlinedButton
+                checking = true
+                scope.launch {
+                    val info = UpdateCheck.fetchLatest()
+                    checking = false
+                    if (info != null && UpdateCheck.isNewer(info.version)) {
+                        updateInfo = info
+                        showUpdate = true
+                    } else if (info != null) {
+                        Toast.makeText(context, R.string.update_latest, Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, R.string.update_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+            enabled = !checking,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(painterResource(R.drawable.rounded_refresh_24), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (checking) R.string.update_checking else R.string.update_check_for_updates))
+        }
     }
 
     if (showLicenses) LicensesBottomSheet(onDismissRequest = { showLicenses = false })
+
+    val info = updateInfo
+    if (showUpdate && info != null) {
+        AlertDialog(
+            onDismissRequest = { showUpdate = false },
+            title = { Text(stringResource(R.string.update_available) + " v" + info.version) },
+            text = {
+                Text(info.notes, style = MaterialTheme.typography.bodyMedium)
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !downloading,
+                    onClick = {
+                        downloading = true
+                        scope.launch {
+                            val apk = UpdateCheck.download(context, info.apkUrl)
+                            downloading = false
+                            if (apk != null) {
+                                showUpdate = false
+                                runCatching {
+                                    if (!context.packageManager.canRequestPackageInstalls()) {
+                                        context.startActivity(
+                                            Intent(
+                                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                "package:${context.packageName}".toUri(),
+                                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    } else {
+                                        context.startActivity(UpdateCheck.installIntent(context, apk))
+                                    }
+                                }.onFailure {
+                                    Toast.makeText(context, R.string.update_failed, Toast.LENGTH_LONG).show()
+                                }
+                            } else {
+                                Toast.makeText(context, R.string.update_failed, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(if (downloading) R.string.update_downloading else R.string.update_install))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !downloading,
+                    onClick = { showUpdate = false },
+                ) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
 }
 
 fun openUrl(context: Context, url: String) {
