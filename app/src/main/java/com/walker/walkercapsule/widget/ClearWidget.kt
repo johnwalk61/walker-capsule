@@ -44,9 +44,10 @@ import kotlinx.coroutines.withContext
 
 /**
  * 2×2 utility widget (Capsule is a notification app, so the permissions
- *  fit): top tap clears all notifications via the island listener;
- *  bottom tap arms, second tap within 3 s wipes the call log (needs the
- *  Call Log permission from Capsule Settings → Permissions).
+ *  fit): top tap arms, second tap within 3 s clears all notifications
+ *  via the island listener; bottom tap arms, second tap within 3 s
+ *  wipes the call log (needs the Call Log permission from Capsule
+ *  Settings → Permissions).
  * Long-press isn't delivered to widgets by Android, hence split targets.
  */
 class ClearWidget : GlanceAppWidget() {
@@ -108,6 +109,17 @@ private fun ClearWidgetRoot() {
 
 class ClearNotificationsAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val prefs = context.getSharedPreferences("clear_widget", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val last = prefs.getLong("notif_arm_ms", 0)
+        if (now - last > 3000) {
+            prefs.edit().putLong("notif_arm_ms", now).apply()
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context, "Tap again to clear notifications", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        prefs.edit().putLong("notif_arm_ms", 0).apply()
         val count = IslandNotificationListener.cancelAllActiveNotifications()
         withContext(Dispatchers.Main) {
             Toast.makeText(

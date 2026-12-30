@@ -259,6 +259,11 @@ object ShizukuGrants {
             }.getOrNull(),
             listener
         )
+        // Grant-all covers every runtime permission declared by all Walker
+        // apps (Capsule, Climate com.walker.walkerclimate, FrigDroid
+        // com.walker.walkerfrigdroid) — keep in sync with all 3 manifests.
+        // Cross-app grants run mid-chain (`;`-joined): failures for a
+        // not-installed app don't abort, and our own grants end the list.
         val commands = listOf(
             "appops set $pkg ACCESS_RESTRICTED_SETTINGS allow",
             "appops set $pkg SYSTEM_ALERT_WINDOW allow",
@@ -277,10 +282,26 @@ object ShizukuGrants {
             "dumpsys deviceidle whitelist +$pkg",
             "pm grant $pkg android.permission.POST_NOTIFICATIONS",
             "pm grant $pkg android.permission.READ_CALENDAR",
+            "pm grant $pkg android.permission.READ_CALL_LOG",
+            "pm grant $pkg android.permission.WRITE_CALL_LOG",
             "pm grant $pkg android.permission.BLUETOOTH_CONNECT",
+            "pm grant $pkg android.permission.ACCESS_LOCAL_NETWORK",
             "pm grant $pkg com.walker.walkerclimate.permission.READ_WEATHER",
             "pm grant $pkg android.permission.WRITE_SECURE_SETTINGS",
             "pm grant $pkg android.permission.RECEIVE_SENSITIVE_NOTIFICATIONS",
+            // Climate (declared runtime perms in its manifest)
+            "pm grant com.walker.walkerclimate android.permission.POST_NOTIFICATIONS",
+            "pm grant com.walker.walkerclimate android.permission.ACCESS_COARSE_LOCATION",
+            "pm grant com.walker.walkerclimate android.permission.ACCESS_FINE_LOCATION",
+            "pm grant com.walker.walkerclimate android.permission.ACCESS_BACKGROUND_LOCATION",
+            "pm grant com.walker.walkerclimate android.permission.CAMERA",
+            "appops set com.walker.walkerclimate POST_NOTIFICATION allow",
+            "appops set com.walker.walkerclimate SCHEDULE_EXACT_ALARM allow",
+            "appops set com.walker.walkerclimate REQUEST_INSTALL_PACKAGES allow",
+            // FrigDroid (declared runtime perms in its manifest)
+            "pm grant com.walker.walkerfrigdroid android.permission.ACCESS_LOCAL_NETWORK",
+            "pm grant com.walker.walkerfrigdroid android.permission.RECORD_AUDIO",
+            "appops set com.walker.walkerfrigdroid REQUEST_INSTALL_PACKAGES allow",
             "appops set $pkg RECEIVE_SENSITIVE_NOTIFICATIONS allow"
         )
         runShell(commands.joinToString("; "))
