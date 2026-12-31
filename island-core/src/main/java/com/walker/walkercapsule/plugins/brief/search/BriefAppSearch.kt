@@ -376,6 +376,18 @@ private fun BriefAppRow(
     ) {
         Box(Modifier.size(32.dp)) {
             icon?.let { Image(it, null, modifier = Modifier.matchParentSize(), colorFilter = if (frozen) grayscale else null) }
+            if (frozen) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(15.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(accent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    IslandIcon(R.drawable.rounded_ac_unit_24, tint = ink, size = 10.dp)
+                }
+            }
         }
         Spacer(Modifier.width(12.dp))
         val labelColor = lerp(islandTextColor(), ink, selection)
@@ -389,14 +401,6 @@ private fun BriefAppRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        if (frozen) {
-            Spacer(Modifier.width(6.dp))
-            IslandIcon(
-                R.drawable.rounded_ac_unit_24,
-                tint = islandTextColor().copy(alpha = 0.6f),
-                size = 14.dp,
-            )
-        }
         Box(Modifier.graphicsLayer { alpha = selection }) {
             CompositionLocalProvider(LocalIslandIconColor provides null) {
                 IslandIcon(R.drawable.rounded_keyboard_return_24, tint = ink, size = 18.dp)
