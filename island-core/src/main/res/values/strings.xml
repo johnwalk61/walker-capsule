@@ -103,6 +103,7 @@
     <string name="clear_call_log_contacts_needed">Contacts permission is needed to use groups.</string>
     <string name="clear_call_log_grant_contacts">Grant contacts permission</string>
     <string name="clear_call_log_no_groups">No contact groups found</string>
+    <string name="unfreeze">Unfreeze</string>
     <string name="update_check_for_updates">Check for updates</string>
     <string name="update_checking">Checking…</string>
     <string name="update_available">Update available</string>

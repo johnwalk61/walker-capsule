@@ -88,19 +88,52 @@ object LocalBridge : SystemBridge {
     override fun isAppFrozen(packageName: String): Boolean {
         val now = System.currentTimeMillis()
         val cached = frozenCache
+        if (cached != null && now - frozenCacheAt < 30_000L && packageName in cached) return true
+        // Single-package probe first: deterministic for the tap path even
+        // if the bulk sweep is slow or races Shizuku binder readiness.
+        val single = singleSuspendedCheck(packageName)
+        if (single != null) {
+            if (single) {
+                frozenCache = (cached ?: emptySet()) + packageName
+                frozenCacheAt = now
+            }
+            return single
+        }
         if (cached != null && now - frozenCacheAt < 30_000L) return packageName in cached
-        val fresh = runBlocking(Dispatchers.IO) { loadSuspendedApps() }
+        val fresh = runBlocking(Dispatchers.IO) { loadSuspendedApps() } ?: return cached?.contains(packageName) ?: false
         frozenCache = fresh
         frozenCacheAt = now
         return packageName in fresh
     }
 
-    private suspend fun loadSuspendedApps(): Set<String> {
-        if (!ShizukuGrants.hasPermission()) return emptySet()
-        val out = ShizukuGrants.runShell(
-            "timeout 25 sh -c 'for p in \$(pm list packages | sed s/package://); do dumpsys package \$p 2>/dev/null | grep -q \"suspended=true\" && echo \$p; done'"
-        ).getOrNull() ?: return emptySet()
-        return out.lines().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    private fun singleSuspendedCheck(packageName: String): Boolean? {
+        if (!ShizukuGrants.hasPermission()) return null
+        val uid = android.os.Process.myUid() / 100000
+        val out = runBlocking(Dispatchers.IO) {
+            ShizukuGrants.runShell("dumpsys package $packageName | grep -m1 'User $uid:.*suspended='").getOrNull()
+        } ?: return null
+        return out.contains("suspended=true")
+    }
+
+    private suspend fun loadSuspendedApps(): Set<String>? {
+        if (!ShizukuGrants.hasPermission()) return null
+        // One full dump (~6s) parsed by package segment beats a
+        // per-package dumpsys loop, which blows any shell timeout.
+        // Null (not empty) on failure so callers don't cache a bad empty result.
+        val out = ShizukuGrants.runShell("dumpsys package").getOrNull() ?: return null
+        val uid = android.os.Process.myUid()
+        val userTag = "User ${uid / 100000}:"
+        val headers = Regex("\n  Package \\[([^\\]]+)\\]").findAll(out).toList()
+        val suspended = mutableSetOf<String>()
+        headers.forEachIndexed { index, match ->
+            val start = match.range.first
+            val end = headers.getOrNull(index + 1)?.range?.first ?: out.length
+            val segment = out.substring(start, end)
+            if (segment.lines().any { it.trimStart().startsWith(userTag) && it.contains("suspended=true") }) {
+                suspended += match.groupValues[1]
+            }
+        }
+        return suspended
     }
 
     override fun unfreezeApp(packageName: String): Boolean {

@@ -12,9 +12,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +59,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -294,14 +301,74 @@ private fun BriefAppRow(
     }
     val selection by animateFloatAsState(if (selected) 1f else 0f, label = "briefSearchSelection")
     val ink = if (accent.luminance() > 0.179f) Color.Black else Color.White
-    val frozen by produceState(false, app.component.packageName, app.user) {
-        value = app.user == Process.myUserHandle() &&
+    var frozen by remember(app.component.packageName, app.user) { mutableStateOf(false) }
+    LaunchedEffect(app.component.packageName, app.user) {
+        frozen = app.user == Process.myUserHandle() &&
             withContext(Dispatchers.IO) { FreezeManager.isAppFrozen(context, app.component.packageName) }
     }
-    Row(
+    val swipeAnim = remember(app.id) { androidx.compose.animation.core.Animatable(0f) }
+    val thresholdPx = with(LocalDensity.current) { 96.dp.toPx() }
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
+            .then(
+                if (frozen) {
+                    Modifier.pointerInput(app.id) {
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                briefLaunchScope.launch {
+                                    swipeAnim.snapTo((swipeAnim.value + dragAmount).coerceIn(0f, thresholdPx * 1.4f))
+                                }
+                            },
+                            onDragEnd = {
+                                if (swipeAnim.value > thresholdPx) {
+                                    briefLaunchScope.launch {
+                                        val ok = withContext(Dispatchers.IO) {
+                                            FreezeManager.unfreezeApp(context, app.component.packageName)
+                                        }
+                                        if (ok) frozen = false
+                                        swipeAnim.animateTo(0f)
+                                    }
+                                } else {
+                                    briefLaunchScope.launch { swipeAnim.animateTo(0f) }
+                                }
+                            },
+                            onDragCancel = {
+                                briefLaunchScope.launch { swipeAnim.animateTo(0f) }
+                            },
+                        )
+                    }
+                } else {
+                    Modifier
+                }
+            ),
+    ) {
+        if (frozen) {
+            Row(
+                Modifier
+                    .matchParentSize()
+                    .background(accent.copy(alpha = 0.28f))
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                IslandIcon(
+                    R.drawable.rounded_ac_unit_24,
+                    tint = islandTextColor(),
+                    size = 20.dp,
+                )
+                Text(
+                    stringResource(R.string.unfreeze),
+                    style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 14.sp),
+                )
+            }
+        }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .offset { androidx.compose.ui.unit.IntOffset(swipeAnim.value.roundToInt(), 0) }
             .background(accent.copy(alpha = accent.alpha * selection))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -311,17 +378,30 @@ private fun BriefAppRow(
             icon?.let { Image(it, null, modifier = Modifier.matchParentSize(), colorFilter = if (frozen) grayscale else null) }
         }
         Spacer(Modifier.width(12.dp))
+        val labelColor = lerp(islandTextColor(), ink, selection)
         Text(
             app.label,
-            style = IslandTextStyles.body.copy(color = lerp(islandTextColor(), ink, selection), fontSize = 15.sp),
+            style = IslandTextStyles.body.copy(
+                color = if (frozen) labelColor.copy(alpha = labelColor.alpha * 0.55f) else labelColor,
+                fontSize = 15.sp,
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+        if (frozen) {
+            Spacer(Modifier.width(6.dp))
+            IslandIcon(
+                R.drawable.rounded_ac_unit_24,
+                tint = islandTextColor().copy(alpha = 0.6f),
+                size = 14.dp,
+            )
+        }
         Box(Modifier.graphicsLayer { alpha = selection }) {
             CompositionLocalProvider(LocalIslandIconColor provides null) {
                 IslandIcon(R.drawable.rounded_keyboard_return_24, tint = ink, size = 18.dp)
             }
         }
+    }
     }
 }
