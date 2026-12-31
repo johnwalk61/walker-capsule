@@ -44,6 +44,10 @@ object CallStateRepository {
 
     private val notificationCalls = LinkedHashMap<String, NotificationCall>()
     private val activeSince = HashMap<String, Long>()
+    // First ringing post per notification key (receipt time): the gap to
+    // the notification's connect time is how externally answered calls
+    // (Walker Call Answer, under ~1s) are told from human answers.
+    private val ringingPostedAt = HashMap<String, Long>()
 
     private var telephony: CallSnapshot? = null
     private var ringingSinceMs = 0L
@@ -116,6 +120,7 @@ object CallStateRepository {
     private fun drop(keys: List<String>) = keys.forEach {
         notificationCalls.remove(it)
         activeSince.remove(it)
+        ringingPostedAt.remove(it)
     }
 
     fun onCallNotificationPosted(context: Context, sbn: StatusBarNotification) = worker.execute {
@@ -127,12 +132,15 @@ object CallStateRepository {
         if (!call.ringing) {
             val notified = call.startedAt
             if (notified != null) activeSince[call.key] = notified else activeSince.putIfAbsent(call.key, System.currentTimeMillis())
+        } else {
+            ringingPostedAt.putIfAbsent(call.key, System.currentTimeMillis())
         }
         notificationCalls[call.key] = call
         publish()
     }
 
     fun onCallNotificationRemoved(key: String) = worker.execute {
+        ringingPostedAt.remove(key)
         activeSince.remove(key)
         if (notificationCalls.remove(key) != null) publish()
     }
@@ -179,6 +187,7 @@ object CallStateRepository {
     fun clearNotificationCalls() = worker.execute {
         notificationCalls.clear()
         activeSince.clear()
+        ringingPostedAt.clear()
         publish()
     }
 
@@ -205,7 +214,14 @@ object CallStateRepository {
             endIntent = call.endIntent,
             contentIntent = call.contentIntent,
             fromTelephony = phone != null,
-            answeredExternally = phone?.answeredExternally == true,
+            // Notification path too: ringing post then active within 2.5s
+            // of it is an external answer (this fork has no PhoneCalls
+            // telephony provider, so notifications carry every call).
+            answeredExternally = phone?.answeredExternally == true || run {
+                val activeAt = call.startedAt ?: activeSince[call.key]
+                val rungAt = ringingPostedAt[call.key]
+                !call.ringing && activeAt != null && rungAt != null && (activeAt - rungAt) in -200..2500
+            },
             extraActions = call.extraActions,
             allActions = call.allActions,
             text = call.text,
