@@ -191,11 +191,33 @@ object CallStateRepository {
         publish()
     }
 
+    // Start key of the ringing snapshot whose delayed publish is queued.
+    private var ringingPublishScheduledFor = 0L
+
     private fun publish() {
         val fromNotification = notificationCalls.values
             .sortedWith(compareByDescending<NotificationCall> { it.ringing }.thenByDescending { it.postedAt })
             .firstOrNull()
-        _state.value = fromNotification?.let { merge(it, telephony) } ?: telephony
+        val snap = fromNotification?.let { merge(it, telephony) } ?: telephony
+        // Hold a fresh ringing snapshot for 700ms: an externally answered
+        // call (Walker Call Answer) goes active inside that window and is
+        // suppressed by the plugin, so it never flashes; a normal call
+        // still ringing at expiry publishes then. Recomputed on expiry.
+        if (snap?.phase == CallPhase.Ringing) {
+            val start = snap.startedAt
+            val now = System.currentTimeMillis()
+            if (now - start in 0..700) {
+                if (ringingPublishScheduledFor != start) {
+                    ringingPublishScheduledFor = start
+                    worker.execute {
+                        runCatching { Thread.sleep((start + 700 - System.currentTimeMillis()).coerceAtLeast(0L)) }
+                        publish()
+                    }
+                }
+                return
+            }
+        }
+        _state.value = snap
     }
 
     private fun merge(call: NotificationCall, phone: CallSnapshot?): CallSnapshot {
