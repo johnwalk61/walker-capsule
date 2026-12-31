@@ -28,6 +28,8 @@ data class CallSnapshot(
     val endIntent: PendingIntent? = null,
     val contentIntent: PendingIntent? = null,
     val fromTelephony: Boolean = false,
+    /** Answered almost immediately after ringing began: taken by an external answerer (Walker Call Answer), not the user. */
+    val answeredExternally: Boolean = false,
     val extraActions: List<CallNotificationAction> = emptyList(),
     val allActions: List<CallNotificationAction> = emptyList(),
     val text: String? = null,
@@ -43,6 +45,7 @@ object CallStateRepository {
     private val activeSince = HashMap<String, Long>()
 
     private var telephony: CallSnapshot? = null
+    private var ringingSinceMs = 0L
 
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "call-state") }
     private val contactLookup by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "caller-lookup") } }
@@ -75,8 +78,18 @@ object CallStateRepository {
         val phase = when (state) {
             TelephonyManager.CALL_STATE_RINGING -> CallPhase.Ringing
             TelephonyManager.CALL_STATE_OFFHOOK -> CallPhase.Active
-            else -> return null
+            else -> {
+                ringingSinceMs = 0L
+                return null
+            }
         }
+        val now = System.currentTimeMillis()
+        if (phase == CallPhase.Ringing && previous?.phase != CallPhase.Ringing) ringingSinceMs = now
+        // Walker Call Answer accepts within ~1s of ringing; a human answer
+        // takes longer. Flag sub-2.5s answers so the UI stays silent for them.
+        val answeredExternally = phase == CallPhase.Active && previous?.phase == CallPhase.Ringing &&
+            ringingSinceMs > 0L && now - ringingSinceMs < 2500L
+        if (phase == CallPhase.Active) ringingSinceMs = 0L
         val same = previous?.takeIf { number == null || it.number == number }
         return CallSnapshot(
             phase = phase,
@@ -84,9 +97,10 @@ object CallStateRepository {
             name = same?.name,
             photo = same?.photo,
             incoming = phase == CallPhase.Ringing || previous?.incoming == true,
-            startedAt = same?.takeIf { it.phase == phase }?.startedAt ?: System.currentTimeMillis(),
+            startedAt = same?.takeIf { it.phase == phase }?.startedAt ?: now,
             packageName = defaultDialer(context),
             fromTelephony = true,
+            answeredExternally = answeredExternally,
         )
     }
 
@@ -180,6 +194,7 @@ object CallStateRepository {
             endIntent = call.endIntent,
             contentIntent = call.contentIntent,
             fromTelephony = phone != null,
+            answeredExternally = phone?.answeredExternally == true,
             extraActions = call.extraActions,
             allActions = call.allActions,
             text = call.text,

@@ -110,6 +110,9 @@ class CallPlugin : BaseIslandPlugin() {
 
     // Calls from an app's notification need no phone permission
     private fun enabled(snap: CallSnapshot? = call): Boolean {
+        // Calls taken over by Walker Call Answer stay silent here: no popup,
+        // no Brief item, no counter (Call Valet already logged them).
+        if (snap?.answeredExternally == true) return false
         if (!settings.isIslandShowCallsEnabled()) return false
         val phoneOnly = snap?.fromTelephony == true && snap.appName == null && snap.answerIntent == null && snap.endIntent == null
         return !phoneOnly || phone?.permitted == true
