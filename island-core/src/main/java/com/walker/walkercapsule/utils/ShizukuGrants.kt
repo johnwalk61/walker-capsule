@@ -285,6 +285,7 @@ object ShizukuGrants {
             "pm grant $pkg android.permission.READ_CALENDAR",
             "pm grant $pkg android.permission.READ_CONTACTS",
             "pm grant $pkg android.permission.READ_CALL_LOG",
+            "pm grant $pkg android.permission.READ_PHONE_STATE",
             "pm grant $pkg android.permission.WRITE_CALL_LOG",
             "pm grant $pkg android.permission.BLUETOOTH_CONNECT",
             "pm grant $pkg android.permission.ACCESS_LOCAL_NETWORK",

@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Bitmap
 import android.service.notification.StatusBarNotification
+import android.media.AudioManager
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import com.walker.walkercapsule.IslandHost
@@ -148,7 +149,17 @@ object CallStateRepository {
         } catch (_: Exception) {
             false
         }
-        if (telecomIdle && (telephony != null || notificationCalls.isNotEmpty())) {
+        // Backup heal when isInCall is unavailable (permission): an Active
+        // snapshot older than 5s while the device audio mode is NORMAL is
+        // stale too (externally answered calls drop the mode on this phone,
+        // real calls hold MODE_IN_CALL until hangup).
+        val staleByAudioMode = try {
+            context.getSystemService(AudioManager::class.java)?.mode == AudioManager.MODE_NORMAL &&
+                telephony?.let { it.phase == CallPhase.Active && System.currentTimeMillis() - it.startedAt > 5000L } == true
+        } catch (_: Exception) {
+            false
+        }
+        if ((telecomIdle || staleByAudioMode) && (telephony != null || notificationCalls.isNotEmpty())) {
             telephony = null
             notificationCalls.clear()
             activeSince.clear()
