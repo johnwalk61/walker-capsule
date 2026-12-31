@@ -124,6 +124,23 @@ object CallStateRepository {
 
     // Null keys mean notifications can't be read right now
     fun reconcile(context: Context, notificationKeys: Set<String>?) = worker.execute {
+        // Self-heal for calls answered outside the dialer (e.g. by Walker Call
+        // Answer's shell daemon): their end event can miss both the telephony
+        // callback and the dialer's notification removal, leaving a snapshot
+        // counting forever. Telecom is authoritative: no call there, no call
+        // here, whatever the snapshot sources still believe.
+        val telecomIdle = try {
+            context.getSystemService(TelecomManager::class.java)?.isInCall == false
+        } catch (_: Exception) {
+            false
+        }
+        if (telecomIdle && (telephony != null || notificationCalls.isNotEmpty())) {
+            telephony = null
+            notificationCalls.clear()
+            activeSince.clear()
+            publish()
+            return@execute
+        }
         val gone = if (notificationKeys == null) emptyList() else notificationCalls.keys.filter { it !in notificationKeys }
         drop(gone)
         val hungUp = telephony != null && IslandHost.current.extras.phoneCalls?.isIdle == true
