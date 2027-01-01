@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Canvas as GraphicsCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.RadialGradientShader
@@ -47,12 +48,15 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class SeasonalEffect { Snow }
+enum class SeasonalEffect { Snow, Petals, Leaves, Sun }
 
 object SeasonalEffects {
     fun current(calendar: Calendar = Calendar.getInstance()): SeasonalEffect? =
         when (calendar.get(Calendar.MONTH)) {
-            Calendar.DECEMBER -> SeasonalEffect.Snow
+            Calendar.DECEMBER, Calendar.JANUARY, Calendar.FEBRUARY -> SeasonalEffect.Snow
+            Calendar.MARCH, Calendar.APRIL, Calendar.MAY -> SeasonalEffect.Petals
+            Calendar.SEPTEMBER, Calendar.OCTOBER, Calendar.NOVEMBER -> SeasonalEffect.Leaves
+            Calendar.JUNE, Calendar.JULY, Calendar.AUGUST -> SeasonalEffect.Sun
             else -> null
         }
 }
@@ -65,7 +69,153 @@ fun SeasonalEffectsOverlay(modifier: Modifier = Modifier) {
     if (!AppAppearance.settings.seasonalEffects || powerSave) return
     when (effect) {
         SeasonalEffect.Snow -> SnowOverlay(modifier)
+        SeasonalEffect.Petals, SeasonalEffect.Leaves -> FlutterOverlay(effect, modifier)
+        SeasonalEffect.Sun -> SunOverlay(modifier)
     }
+}
+
+/**
+ * Petals (spring) and leaves (autumn): deterministic drift like PKM's,
+ * paused with the lifecycle and faded at the edges like the snow.
+ */
+@Composable
+private fun FlutterOverlay(effect: SeasonalEffect, modifier: Modifier) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    var resumed by remember { mutableStateOf(false) }
+    val clock = remember { mutableLongStateOf(0L) }
+    LifecycleResumeEffect(Unit) {
+        resumed = true
+        onPauseOrDispose { resumed = false }
+    }
+    LaunchedEffect(resumed) {
+        if (!resumed) return@LaunchedEffect
+        while (true) withFrameNanos { clock.longValue = it }
+    }
+    val sprite = remember(effect) {
+        if (effect == SeasonalEffect.Petals) petalSprite() else leafSprite(false)
+    }
+    val spriteAlt = remember(effect) {
+        if (effect == SeasonalEffect.Petals) petalSprite() else leafSprite(true)
+    }
+    Canvas(modifier) {
+        val now = clock.longValue
+        if (now == 0L || size.width <= 0f || size.height <= 0f) return@Canvas
+        val seconds = now / 1_000_000_000.0
+        val fadeTop = size.height * 0.06f
+        val fadeBottom = size.height * 0.88f
+        val swayPx = (if (effect == SeasonalEffect.Petals) 22f else 26f) * density
+        for (i in 0 until 36) {
+            val speed = if (effect == SeasonalEffect.Petals) {
+                0.020 + (i % 4) * 0.005
+            } else {
+                0.030 + (i % 5) * 0.007
+            }
+            val fall = i * 0.137 + seconds * speed
+            val yFrac = (fall % 1.12) - 0.06
+            val y = (yFrac * size.height).toFloat()
+            val edge = when {
+                y < fadeTop -> (y / fadeTop).coerceAtLeast(0f)
+                y > fadeBottom -> (1f - (y - fadeBottom) / (size.height - fadeBottom)).coerceAtLeast(0f)
+                else -> 1f
+            }
+            val alpha = edge * (if (dark) 0.85f else 0.6f)
+            if (alpha < 0.02f) continue
+            val x = (((i * 0.61803) % 1.0) * size.width).toFloat() +
+                sin(seconds * (0.7 + (i % 3) * 0.3) + i * 1.7).toFloat() * swayPx
+            val len = ((11f + (i % 3) * 2f) * density).roundToInt().coerceAtLeast(2)
+            val wid = (len * if (effect == SeasonalEffect.Petals) 0.55f else 0.6f).roundToInt().coerceAtLeast(1)
+            val rotation = ((seconds * (if (effect == SeasonalEffect.Petals) 40.0 else 55.0) + i * 47) % 360).toFloat()
+            val img = if (i % 2 == 0) sprite else spriteAlt
+            withTransform({
+                translate(x, y)
+                rotate(rotation)
+            }) {
+                drawImage(
+                    image = img,
+                    dstOffset = IntOffset(-len / 2, -wid / 2),
+                    dstSize = IntSize(len, wid),
+                    alpha = alpha,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Summer sun motes: large, very soft amber orbs rising slowly through
+ * the light (heat haze made visible), alpha kept low so content stays
+ * readable. Deterministic drift like the flutter overlay.
+ */
+@Composable
+private fun SunOverlay(modifier: Modifier) {
+    var resumed by remember { mutableStateOf(false) }
+    val clock = remember { mutableLongStateOf(0L) }
+    LifecycleResumeEffect(Unit) {
+        resumed = true
+        onPauseOrDispose { resumed = false }
+    }
+    LaunchedEffect(resumed) {
+        if (!resumed) return@LaunchedEffect
+        while (true) withFrameNanos { clock.longValue = it }
+    }
+    val sprite = remember { softFlakeSprite() }
+    val tint = remember { ColorFilter.tint(Color(0xFFFFD54F)) }
+    Canvas(modifier) {
+        val now = clock.longValue
+        if (now == 0L || size.width <= 0f || size.height <= 0f) return@Canvas
+        val seconds = now / 1_000_000_000.0
+        val fadeTop = size.height * 0.10f
+        val fadeBottom = size.height * 0.90f
+        for (i in 0 until 14) {
+            val speed = 0.010 + (i % 4) * 0.004
+            val rise = i * 0.173 + seconds * speed
+            val yFrac = 1.06 - ((rise % 1.12) - 0.06)
+            val y = (yFrac * size.height).toFloat()
+            val edge = when {
+                y < fadeTop -> (y / fadeTop).coerceAtLeast(0f)
+                y > fadeBottom -> (1f - (y - fadeBottom) / (size.height - fadeBottom)).coerceAtLeast(0f)
+                else -> 1f
+            }
+            val alpha = (0.10f + (i % 3) * 0.05f) * edge
+            if (alpha < 0.015f) continue
+            val x = ((i * 0.61803) % 1.0).toFloat() * size.width +
+                sin(seconds * (0.4 + (i % 3) * 0.2) + i * 2.1).toFloat() * 18f * density
+            val half = ((16f + (i % 4) * 7f) * density).roundToInt().coerceAtLeast(2)
+            drawImage(
+                image = sprite,
+                dstOffset = IntOffset(x.roundToInt() - half, y.roundToInt() - half),
+                dstSize = IntSize(half * 2, half * 2),
+                alpha = alpha,
+                colorFilter = tint,
+            )
+        }
+    }
+}
+
+private fun petalSprite(): ImageBitmap {
+    val w = 48
+    val h = 28
+    val bitmap = ImageBitmap(w, h)
+    val canvas = GraphicsCanvas(bitmap)
+    val paint = Paint().apply {
+        isAntiAlias = true
+        color = Color(0xFFF48FB1)
+    }
+    canvas.drawOval(androidx.compose.ui.geometry.Rect(2f, 2f, w - 2f, h - 2f), paint)
+    return bitmap
+}
+
+private fun leafSprite(alt: Boolean): ImageBitmap {
+    val w = 48
+    val h = 30
+    val bitmap = ImageBitmap(w, h)
+    val canvas = GraphicsCanvas(bitmap)
+    val paint = Paint().apply {
+        isAntiAlias = true
+        color = if (alt) Color(0xFFA1887F) else Color(0xFFFB8C00)
+    }
+    canvas.drawOval(androidx.compose.ui.geometry.Rect(2f, 2f, w - 2f, h - 2f), paint)
+    return bitmap
 }
 
 @Composable
