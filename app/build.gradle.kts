@@ -100,8 +100,8 @@ android {
         applicationId = "com.walker.walkercapsule"
         minSdk = 26
         targetSdk = 37
-        versionCode = 25
-        versionName = "1.16.0"
+        versionCode = 26
+        versionName = "1.17.0"
 
         buildConfigField("boolean", "DEV_BUILD", "false")
     }

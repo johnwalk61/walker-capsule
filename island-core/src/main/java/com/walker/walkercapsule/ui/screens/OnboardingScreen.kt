@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +51,7 @@ import com.walker.walkercapsule.bridge.SystemBridge
 import com.walker.walkercapsule.ui.core.sheets.ImportSettingsSheet
 import com.walker.walkercapsule.utils.HapticUtil
 import com.walker.walkercapsule.utils.IslandPermission
+import com.walker.walkercapsule.utils.ShizukuGrants
 import com.walker.walkercapsule.viewmodels.IslandViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -56,12 +59,19 @@ import kotlinx.coroutines.withContext
 
 private enum class SetupStep(val permission: IslandPermission? = null) {
     WELCOME,
+    SHIZUKU,
     ACCESSIBILITY(IslandPermission.ACCESSIBILITY),
     NOTIFICATIONS(IslandPermission.NOTIFICATIONS),
     ;
 
-    val title: Int get() = permission?.title ?: R.string.setup_welcome_title
-    val text: Int get() = permission?.reason ?: R.string.setup_welcome_text
+    val title: Int get() = when (this) {
+        SHIZUKU -> R.string.shizuku_setup_title
+        else -> permission?.title ?: R.string.setup_welcome_title
+    }
+    val text: Int get() = when (this) {
+        SHIZUKU -> R.string.shizuku_setup_body
+        else -> permission?.reason ?: R.string.setup_welcome_text
+    }
 }
 
 @Composable
@@ -76,11 +86,28 @@ fun OnboardingScreen(
     val scope = rememberCoroutineScope()
     var step by rememberSaveable { mutableStateOf(SetupStep.WELCOME) }
     var pendingImport by remember { mutableStateOf<String?>(null) }
+    var shizukuBusy by remember { mutableStateOf(false) }
+    var shizukuDone by remember { mutableStateOf(false) }
+    val shizukuInstalled = remember { ShizukuGrants.isInstalled(context) }
+
+    fun shizukuReady(): Boolean = when {
+        !ShizukuGrants.isInstalled(context) -> {
+            Toast.makeText(context, R.string.shizuku_not_installed, Toast.LENGTH_SHORT).show(); false
+        }
+        !ShizukuGrants.isRunning() -> {
+            val msg = if (ShizukuGrants.recoverBinderByRestart(context)) R.string.shizuku_restarting else R.string.shizuku_not_running
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show(); false
+        }
+        !ShizukuGrants.hasPermission() -> { ShizukuGrants.requestPermission(context); false }
+        else -> true
+    }
     val permission = step.permission
     val granted = permission != null && viewModel.has(permission)
 
     val next: () -> Unit = {
-        val following = SetupStep.entries.drop(step.ordinal + 1).firstOrNull()
+        // Skip permission steps Shizuku (or manual grants) already satisfied.
+        val following = SetupStep.entries.drop(step.ordinal + 1)
+            .firstOrNull { it.permission == null || !viewModel.has(it.permission) }
         if (following == null) onFinish() else step = following
     }
     val onPrimary: () -> Unit = {
@@ -115,13 +142,14 @@ fun OnboardingScreen(
                         stringResource(
                             when {
                                 step == SetupStep.WELCOME -> R.string.action_get_started
+                                step == SetupStep.SHIZUKU -> if (shizukuDone) R.string.action_done else R.string.setup_continue
                                 granted -> R.string.action_done
                                 else -> R.string.island_provider_allow
                             },
                         ),
                     )
                 }
-                if (step != SetupStep.WELCOME && !granted) {
+                if (step != SetupStep.WELCOME && step != SetupStep.SHIZUKU && !granted) {
                     TextButton(
                         onClick = {
                             HapticUtil.performUIHaptic(view)
@@ -173,6 +201,48 @@ fun OnboardingScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = if (shown.permission == null) TextAlign.Center else TextAlign.Start,
                 )
+                if (shown == SetupStep.SHIZUKU) {
+                    RoundedCardContainer {
+                        Column(
+                            Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (!shizukuInstalled) {
+                                Text(
+                                    stringResource(R.string.shizuku_not_installed),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Button(
+                                onClick = {
+                                    HapticUtil.performUIHaptic(view)
+                                    if (shizukuReady()) {
+                                        scope.launch {
+                                            shizukuBusy = true
+                                            val result = ShizukuGrants.autoGrantSetup(context)
+                                            shizukuBusy = false
+                                            if (result.isSuccess) shizukuDone = true
+                                            Toast.makeText(
+                                                context,
+                                                if (result.isSuccess) R.string.shizuku_setup_done else R.string.shizuku_setup_failed,
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    }
+                                },
+                                enabled = !shizukuBusy,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                if (shizukuDone) {
+                                    Icon(painterResource(R.drawable.rounded_check_24), contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                Text(stringResource(R.string.shizuku_grant_all))
+                            }
+                        }
+                    }
+                }
                 if (shown == SetupStep.WELCOME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     RoundedCardContainer { LanguagePicker() }
                 }
