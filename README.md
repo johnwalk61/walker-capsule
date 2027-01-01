@@ -11,6 +11,20 @@ from [sameerasw/essentials](https://github.com/sameerasw/essentials)
 - No accounts, ads, analytics or crash reporting, and no network requests
   of its own.
 
+## Features
+
+- Dynamic Island-style Brief and status-bar surfaces: calls, calendar,
+  weather (via Walker Climate), battery, hotspot and device state.
+- Call display self-heals for externally answered calls, and calls taken
+  over by Walker Call Answer stay entirely silent (no popup or counter).
+- Freeze/thaw suspended apps from Brief search (swipe right to unfreeze),
+  local hotspot detection and client count via Shizuku.
+- Clear widget for notifications and selective call-log clearing.
+- Year-round seasonal effects: snow (Dec–Feb), petals (Mar–May), sun
+  motes (Jun–Aug) and leaves (Sep–Nov), toggleable in Appearance.
+- Suite Grant-all (Shizuku) covering every Walker app, and an in-app
+  GitHub updater in About.
+
 ## Building
 
 Requires JDK 21 and the latest stable Android Studio.
